@@ -1,0 +1,17 @@
+site:
+  name: "くらしの秒速計算ツール集"
+  tagline: "登録不要・完全無料。家計・節約・学習・生活の計算を3秒で。"
+  base_url: "https://hoshiyomi365.github.io/micro-tool-factory"
+  language: "ja"
+
+affiliate:
+  # 公開前にご本人のID/URLを設定（空欄時は安全な案内リンクのみ表示）
+  rakuten_affiliate_id: ""
+  amazon_associate_tag: ""
+  adsense_client_id: ""
+
+digital_store:
+  # BOOTH / Gumroad 出品後に商品URLを設定
+  booth_shop_url: ""
+  featured_product_title: "家計・固定費・資格勉強・引っ越し・習慣化 印刷用A4ワークシート5点セット（PDF）"
+  featured_product_price_jpy: 300

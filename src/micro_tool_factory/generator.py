@@ -1,0 +1,841 @@
+"""データ駆動の静的Webミニツールジェネレーター（SEO構造化データ・アフィリエイト枠対応）。"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+
+import yaml
+from jinja2 import Template
+from pydantic import BaseModel, Field
+
+
+class ToolInput(BaseModel):
+    """ツールの入力フィールド定義。"""
+
+    id: str
+    label: str
+    unit: str
+    default: float
+    min: float = 0.0
+    step: float = 1.0
+
+
+class FaqItem(BaseModel):
+    """SEO向けFAQ項目。"""
+
+    q: str
+    a: str
+
+
+class ToolSpec(BaseModel):
+    """1つの実用ミニツールの完全仕様。"""
+
+    slug: str
+    title: str
+    category: str
+    description: str
+    keywords: list[str]
+    calculator_id: str
+    inputs: list[ToolInput]
+    recommendation_label: str
+    recommendation_query: str
+    faq: list[FaqItem] = Field(default_factory=list)
+
+
+class SiteConfig(BaseModel):
+    """サイト基本設定。"""
+
+    name: str
+    tagline: str
+    base_url: str
+    language: str = "ja"
+
+
+class AffiliateConfig(BaseModel):
+    """アフィリエイト・広告ID設定（空欄時は安全な通常リンク表示）。"""
+
+    rakuten_affiliate_id: str = ""
+    amazon_associate_tag: str = ""
+    adsense_client_id: str = ""
+
+
+class DigitalStoreConfig(BaseModel):
+    """柱2（BOOTH / Gumroad 等）のデジタル商品導線設定。"""
+
+    booth_shop_url: str = ""
+    featured_product_title: str = ""
+    featured_product_price_jpy: int = 300
+
+
+class MonetizationConfig(BaseModel):
+    """収益化設定全体。"""
+
+    site: SiteConfig
+    affiliate: AffiliateConfig
+    digital_store: DigitalStoreConfig
+
+
+class BuildResult(BaseModel):
+    """サイトビルド結果サマリー。"""
+
+    output_dir: str
+    pages_generated: int
+    built_at: datetime
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def load_tools(path: Path | None = None) -> list[ToolSpec]:
+    """config/tools.yaml からツール定義一覧を読み込む。"""
+    target = path or (_repo_root() / "config" / "tools.yaml")
+    raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+    return [ToolSpec.model_validate(item) for item in raw["tools"]]
+
+
+def load_monetization(path: Path | None = None) -> MonetizationConfig:
+    """config/monetization.yaml からサイト・収益化設定を読み込む。"""
+    target = path or (_repo_root() / "config" / "monetization.yaml")
+    raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+    return MonetizationConfig.model_validate(raw)
+
+
+def build_affiliate_links(query: str, aff: AffiliateConfig) -> dict[str, str]:
+    """楽天・Amazonの検索URL（ID設定済みならアフィリエイト付き）を生成する。"""
+    encoded = quote(query)
+    rakuten_base = f"https://search.rakuten.co.jp/search/mall/{encoded}/"
+    if aff.rakuten_affiliate_id.strip():
+        rakuten_url = (
+            f"https://hb.afl.rakuten.co.jp/hgc/{aff.rakuten_affiliate_id.strip()}/"
+            f"?pc={quote(rakuten_base, safe='')}"
+        )
+    else:
+        rakuten_url = rakuten_base
+
+    amazon_url = f"https://www.amazon.co.jp/s?k={encoded}"
+    if aff.amazon_associate_tag.strip():
+        amazon_url += f"&tag={quote(aff.amazon_associate_tag.strip())}"
+
+    return {"rakuten": rakuten_url, "amazon": amazon_url}
+
+
+_COMMON_CSS = """
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --border: #e2e8f0;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+.container { max-width: 860px; margin: 0 auto; padding: 20px 16px 56px; }
+header { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+header a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+.tagline { color: var(--muted); font-size: 0.92rem; margin: 4px 0 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.tool-card { display: block; text-decoration: none; color: inherit; transition: border-color 0.15s; }
+.tool-card:hover { border-color: var(--accent); }
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+.field-row { display: flex; align-items: center; gap: 8px; }
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.unit { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.result-box {
+  background: var(--accent-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+.result-main { font-size: 1.55rem; font-weight: 800; color: var(--accent); margin: 4px 0 10px; }
+.result-sub { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; font-size: 0.92rem; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  background: var(--accent);
+  color: #fff;
+}
+.btn-outline { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+.faq-item { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.faq-q { font-weight: 700; margin: 0 0 4px; }
+footer { color: var(--muted); font-size: 0.82rem; margin-top: 32px; text-align: center; }
+"""
+
+_CALCULATORS_JS = """
+function fmtJPY(n) {
+  return Math.round(n).toLocaleString('ja-JP') + ' 円';
+}
+
+function getVal(id) {
+  const el = document.getElementById('in-' + id);
+  return el ? parseFloat(el.value) || 0 : 0;
+}
+
+const CALCULATORS = {
+  nisa_compound() {
+    const m = getVal('monthly');
+    const r = getVal('rate') / 100 / 12;
+    const months = Math.max(1, Math.round(getVal('years') * 12));
+    const principal = m * months;
+    const total = r > 0 ? m * ((Math.pow(1 + r, months) - 1) / r) : principal;
+    const gain = total - principal;
+    return {
+      mainLabel: '将来の想定資産額',
+      mainValue: fmtJPY(total),
+      subs: [
+        ['積立元本合計', fmtJPY(principal)],
+        ['非課税運用益', fmtJPY(gain)],
+        ['元本倍率', (principal > 0 ? (total / principal).toFixed(2) : '0.00') + ' 倍']
+      ]
+    };
+  },
+  furusato_limit() {
+    const income = getVal('income') * 10000;
+    const spouse = getVal('spouse') >= 1 ? 1 : 0;
+    const deps = Math.max(0, Math.round(getVal('dependents')));
+    const deduction = 480000 + spouse * 380000 + deps * 380000 + income * 0.28;
+    const taxable = Math.max(0, income - deduction);
+    const limit = Math.max(0, Math.min(income * 0.025, taxable * 0.024 + 2000));
+    return {
+      mainLabel: 'ふるさと納税 控除上限めやす',
+      mainValue: fmtJPY(limit),
+      subs: [
+        ['自己負担額', '2,000 円'],
+        ['安全ライン（9割目安）', fmtJPY(limit * 0.9)],
+        ['課税所得概算', fmtJPY(taxable)]
+      ]
+    };
+  },
+  mortgage_calc() {
+    const p = getVal('principal') * 10000;
+    const r = getVal('rate') / 100 / 12;
+    const n = Math.max(1, Math.round(getVal('years') * 12));
+    const monthly = r > 0 ? p * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
+    const total = monthly * n;
+    const interest = total - p;
+    return {
+      mainLabel: '毎月の返済額（元利均等）',
+      mainValue: fmtJPY(monthly),
+      subs: [
+        ['総支払額', fmtJPY(total)],
+        ['総支払利息', fmtJPY(interest)],
+        ['年間返済額', fmtJPY(monthly * 12)]
+      ]
+    };
+  },
+  electricity_cost() {
+    const kwhDay = (getVal('watts') / 1000) * getVal('hours');
+    const unit = getVal('unit_price');
+    const dayCost = kwhDay * unit;
+    return {
+      mainLabel: '1ヶ月の電気代（30日換算）',
+      mainValue: fmtJPY(dayCost * 30),
+      subs: [
+        ['1日の電気代', fmtJPY(dayCost)],
+        ['1年間の電気代', fmtJPY(dayCost * 365)],
+        ['1日の消費電力量', kwhDay.toFixed(2) + ' kWh']
+      ]
+    };
+  },
+  subscription_audit() {
+    const monthly = getVal('video') + getVal('cloud') + getVal('other');
+    return {
+      mainLabel: 'サブスク年間コスト合計',
+      mainValue: fmtJPY(monthly * 12),
+      subs: [
+        ['月額合計', fmtJPY(monthly)],
+        ['10年累計コスト', fmtJPY(monthly * 120)],
+        ['2割見直し時の年間節約', fmtJPY(monthly * 12 * 0.2)]
+      ]
+    };
+  },
+  point_net_price() {
+    const price = getVal('price');
+    const ship = getVal('shipping');
+    const rate = getVal('point_rate') / 100;
+    const points = Math.floor(price * rate);
+    const net = price + ship - points;
+    return {
+      mainLabel: 'ポイント考慮後の実質価格',
+      mainValue: fmtJPY(net),
+      subs: [
+        ['支払総額（送料込）', fmtJPY(price + ship)],
+        ['獲得見込ポイント', points.toLocaleString('ja-JP') + ' pt'],
+        ['実質割引率', (price + ship > 0 ? ((points / (price + ship)) * 100).toFixed(1) : '0.0') + ' %']
+      ]
+    };
+  },
+  exam_study_pace() {
+    const totalWork = getVal('total_units') * Math.max(1, getVal('rounds'));
+    const days = Math.max(1, getVal('days_left'));
+    const activeDays = Math.max(1, Math.floor(days * 0.85));
+    const perDay = Math.ceil(totalWork / activeDays);
+    return {
+      mainLabel: '1日あたりの必要ノルマ',
+      mainValue: perDay.toLocaleString('ja-JP') + ' ページ/問',
+      subs: [
+        ['総学習量（周回込）', Math.round(totalWork).toLocaleString('ja-JP')],
+        ['実稼働日数（予備日15%確保）', activeDays + ' 日'],
+        ['1週間ノルマ', (perDay * 7).toLocaleString('ja-JP') + ' ページ/問']
+      ]
+    };
+  },
+  hourly_overtime() {
+    const hourly = getVal('base_hours') > 0 ? getVal('monthly_salary') / getVal('base_hours') : 0;
+    const otRate = hourly * 1.25;
+    const otPay = otRate * getVal('overtime_hours');
+    return {
+      mainLabel: '月の残業代めやす（1.25倍）',
+      mainValue: fmtJPY(otPay),
+      subs: [
+        ['基礎時給', fmtJPY(hourly)],
+        ['残業1時間あたり', fmtJPY(otRate)],
+        ['残業込の月収目安', fmtJPY(getVal('monthly_salary') + otPay)]
+      ]
+    };
+  },
+  bill_splitter() {
+    const total = getVal('total');
+    const h = Math.max(0, Math.round(getVal('high_count')));
+    const m = Math.max(0, Math.round(getVal('mid_count')));
+    const weight = h * 1.3 + m * 1.0;
+    if (weight <= 0) {
+      return { mainLabel: '1人あたり', mainValue: '人数を入力してください', subs: [] };
+    }
+    const base = total / weight;
+    const midPay = Math.ceil(base / 100) * 100;
+    const highPay = Math.ceil((base * 1.3) / 100) * 100;
+    const collected = highPay * h + midPay * m;
+    return {
+      mainLabel: '通常メンバー 1人あたり',
+      mainValue: fmtJPY(midPay),
+      subs: [
+        ['多めメンバー（1.3倍）', h > 0 ? fmtJPY(highPay) : '該当なし'],
+        ['集金合計', fmtJPY(collected)],
+        ['端数余り（お釣り）', fmtJPY(collected - total)]
+      ]
+    };
+  },
+  moving_boxes() {
+    const people = Math.max(1, Math.round(getVal('people')));
+    const level = Math.min(3, Math.max(1, Math.round(getVal('volume_level'))));
+    const books = Math.max(0, Math.round(getVal('books_boxes')));
+    const boxes = people * (8 + level * 4) + books;
+    const truck = boxes <= 20 ? '軽トラック / 1.5t' : boxes <= 40 ? '2t ショート' : boxes <= 60 ? '2t ロング' : '3t〜4t トラック';
+    return {
+      mainLabel: '必要な段ボール目安',
+      mainValue: boxes + ' 箱',
+      subs: [
+        ['余裕込み推奨枚数', (boxes + 5) + ' 箱'],
+        ['トラックサイズ目安', truck],
+        ['うち本・食器用Sサイズ目安', Math.max(books, Math.ceil(boxes * 0.3)) + ' 箱']
+      ]
+    };
+  },
+  ideco_tax_save() {
+    const annual = getVal('monthly') * 12;
+    const saveYear = annual * (getVal('tax_rate') / 100);
+    const years = Math.max(1, Math.round(getVal('years')));
+    return {
+      mainLabel: '年間の所得税・住民税 節税めやす',
+      mainValue: fmtJPY(saveYear),
+      subs: [
+        ['年間掛金合計', fmtJPY(annual)],
+        [years + '年間の累計節税額', fmtJPY(saveYear * years)],
+        ['実質的な年間負担額', fmtJPY(annual - saveYear)]
+      ]
+    };
+  },
+  emergency_fund() {
+    const target = getVal('monthly_expense') * getVal('target_months') * 10000;
+    const current = getVal('current_save') * 10000;
+    const gap = Math.max(0, target - current);
+    const mSave = getVal('monthly_save') * 10000;
+    const months = gap === 0 ? 0 : (mSave > 0 ? Math.ceil(gap / mSave) : 999);
+    return {
+      mainLabel: '生活防衛資金の目標額',
+      mainValue: fmtJPY(target),
+      subs: [
+        ['あと必要な金額', fmtJPY(gap)],
+        ['達成までの目安期間', months === 0 ? '達成済み' : (months >= 999 ? '積立額を入力' : months + ' ヶ月（約' + (months / 12).toFixed(1) + '年）')],
+        ['現在の達成率', (target > 0 ? Math.min(100, (current / target) * 100).toFixed(1) : '0.0') + ' %']
+      ]
+    };
+  },
+  car_cost_calc() {
+    const parkingYear = getVal('parking_month') * 12;
+    const fixed = getVal('annual_fixed');
+    const km = Math.max(1, getVal('annual_km'));
+    const fuelYear = km * getVal('fuel_per_km');
+    const totalYear = parkingYear + fixed + fuelYear;
+    return {
+      mainLabel: '車の年間維持費合計',
+      mainValue: fmtJPY(totalYear),
+      subs: [
+        ['1ヶ月あたりの維持費', fmtJPY(totalYear / 12)],
+        ['1kmあたりの実質コスト', Math.round(totalYear / km).toLocaleString('ja-JP') + ' 円/km'],
+        ['うち年間燃料代', fmtJPY(fuelYear)]
+      ]
+    };
+  },
+  bonus_take_home() {
+    const gross = getVal('gross') * 10000;
+    const social = gross * (getVal('social_rate') / 100);
+    const tax = (gross - social) * (getVal('tax_rate') / 100);
+    const net = Math.max(0, gross - social - tax);
+    return {
+      mainLabel: 'ボーナス手取りめやす',
+      mainValue: fmtJPY(net),
+      subs: [
+        ['社会保険料（概算）', fmtJPY(social)],
+        ['源泉所得税（概算）', fmtJPY(tax)],
+        ['手取り率', (gross > 0 ? ((net / gross) * 100).toFixed(1) : '0.0') + ' %']
+      ]
+    };
+  },
+  water_heater_cost() {
+    const litersDay = getVal('minutes') * getVal('flow_rate') * Math.max(1, getVal('people'));
+    // 水道代 約0.25円/L + 都市ガス給湯（水温+25℃想定）約0.55円/L = 約0.80円/L
+    const dayCost = litersDay * 0.80;
+    return {
+      mainLabel: '1ヶ月のシャワー水道・ガス代（30日）',
+      mainValue: fmtJPY(dayCost * 30),
+      subs: [
+        ['1日の使用水量', Math.round(litersDay).toLocaleString('ja-JP') + ' L'],
+        ['1日の水道＋ガス代', fmtJPY(dayCost)],
+        ['1年間の水道＋ガス代', fmtJPY(dayCost * 365)]
+      ]
+    };
+  },
+  ev_vs_gas() {
+    const dist = getVal('distance');
+    const mpg = Math.max(0.1, getVal('mpg'));
+    const liters = dist / mpg;
+    const cost = liters * getVal('gas_price');
+    return {
+      mainLabel: 'ガソリン代合計',
+      mainValue: fmtJPY(cost),
+      subs: [
+        ['必要給油量', liters.toFixed(1) + ' L'],
+        ['1kmあたりの燃料代', (dist > 0 ? (cost / dist).toFixed(1) : '0.0') + ' 円/km'],
+        ['往復（2倍距離）の燃料代', fmtJPY(cost * 2)]
+      ]
+    };
+  },
+  unit_price_compare() {
+    const unitA = getVal('qty_a') > 0 ? (getVal('price_a') / getVal('qty_a')) * 100 : 0;
+    const unitB = getVal('qty_b') > 0 ? (getVal('price_b') / getVal('qty_b')) * 100 : 0;
+    const winner = unitA === unitB ? 'どちらも同じ単価' : (unitA < unitB ? '商品Aのほうがお得' : '商品Bのほうがお得');
+    const diffPct = Math.max(unitA, unitB) > 0 ? (Math.abs(unitA - unitB) / Math.max(unitA, unitB) * 100).toFixed(1) : '0.0';
+    return {
+      mainLabel: 'お得判定結果',
+      mainValue: winner,
+      subs: [
+        ['商品A（100単位あたり）', unitA.toFixed(1) + ' 円'],
+        ['商品B（100単位あたり）', unitB.toFixed(1) + ' 円'],
+        ['単価の差', '約 ' + diffPct + ' % 安い']
+      ]
+    };
+  },
+  rice_water_calc() {
+    const gou = getVal('gou');
+    const rawG = gou * 150;
+    const waterMl = gou * 200 * getVal('water_ratio');
+    const cookedG = gou * 330;
+    return {
+      mainLabel: '必要な水の量（目安）',
+      mainValue: Math.round(waterMl).toLocaleString('ja-JP') + ' ml',
+      subs: [
+        ['生米の重さ', Math.round(rawG).toLocaleString('ja-JP') + ' g'],
+        ['炊き上がり重量', Math.round(cookedG).toLocaleString('ja-JP') + ' g'],
+        ['お茶碗（150g）換算', (cookedG / 150).toFixed(1) + ' 杯分']
+      ]
+    };
+  },
+  coffee_ratio_calc() {
+    const totalMl = getVal('cups') * getVal('ml_per_cup');
+    const ratio = Math.max(1, getVal('ratio'));
+    const beansG = totalMl / ratio;
+    return {
+      mainLabel: '必要なコーヒー豆の量',
+      mainValue: beansG.toFixed(1) + ' g',
+      subs: [
+        ['注ぐお湯の総量', Math.round(totalMl) + ' ml'],
+        ['最初の蒸らし湯量（30秒）', Math.round(beansG * 2) + ' ml'],
+        ['メジャースプーン（10g）目安', (beansG / 10).toFixed(1) + ' 杯']
+      ]
+    };
+  },
+  freelance_hourly() {
+    const target = getVal('target_income') * 10000;
+    const billableHoursYear = getVal('hours_per_week') * 46 * (getVal('billable_rate') / 100);
+    const reqHourly = billableHoursYear > 0 ? target / billableHoursYear : 0;
+    return {
+      mainLabel: '設定すべき最低時給単価',
+      mainValue: fmtJPY(reqHourly) + ' / 時',
+      subs: [
+        ['年間請求可能時間（46週）', Math.round(billableHoursYear).toLocaleString('ja-JP') + ' 時間'],
+        ['1日（8h換算）の基準単価', fmtJPY(reqHourly * 8)],
+        ['月間目標売上（12分割）', fmtJPY(target / 12)]
+      ]
+    };
+  },
+  reading_time_calc() {
+    const pages = getVal('pages');
+    const pagesDay = Math.max(0.1, getVal('mins_per_day') * getVal('pages_per_min'));
+    const days = Math.ceil(pages / pagesDay);
+    const booksYear = days > 0 ? (365 / days).toFixed(1) : '0.0';
+    return {
+      mainLabel: '1冊を読み終える目安日数',
+      mainValue: days + ' 日',
+      subs: [
+        ['1日に読めるページ数', Math.round(pagesDay) + ' ページ'],
+        ['このペースの年間読破数', '約 ' + booksYear + ' 冊/年'],
+        ['合計所要時間', (pages / Math.max(0.1, getVal('pages_per_min')) / 60).toFixed(1) + ' 時間']
+      ]
+    };
+  },
+  meeting_cost_calc() {
+    const people = Math.max(1, Math.round(getVal('attendees')));
+    const hours = getVal('minutes') / 60;
+    const oneCost = people * hours * getVal('hourly_cost');
+    return {
+      mainLabel: '1回の会議コスト',
+      mainValue: fmtJPY(oneCost),
+      subs: [
+        ['延べ消費人時', (people * hours).toFixed(1) + ' 人時'],
+        ['週1定例時の年間コスト（50回）', fmtJPY(oneCost * 50)],
+        ['15分短縮したときの年間節約', fmtJPY(oneCost * 50 * (15 / Math.max(15, getVal('minutes'))))]
+      ]
+    };
+  },
+  bmi_ideal_weight() {
+    const h = getVal('height_cm') / 100;
+    const w = getVal('weight_kg');
+    const bmi = h > 0 ? w / (h * h) : 0;
+    const stdW = 22 * h * h;
+    const beautyW = 20 * h * h;
+    const judge = bmi < 18.5 ? '低体重' : bmi < 25 ? '普通体重' : bmi < 30 ? '肥満(1度)' : '肥満(2度以上)';
+    return {
+      mainLabel: '現在のBMI（判定: ' + judge + '）',
+      mainValue: bmi.toFixed(1),
+      subs: [
+        ['標準体重（BMI 22）', stdW.toFixed(1) + ' kg'],
+        ['美容体重（BMI 20）', beautyW.toFixed(1) + ' kg'],
+        ['標準体重との差', (w - stdW >= 0 ? '+' : '') + (w - stdW).toFixed(1) + ' kg']
+      ]
+    };
+  },
+  bmr_tdee_calc() {
+    const bmr = 10 * getVal('weight_kg') + 6.25 * getVal('height_cm') - 5 * getVal('age') - 78;
+    const tdee = bmr * getVal('activity');
+    return {
+      mainLabel: '1日の総消費カロリー（TDEE）',
+      mainValue: Math.round(tdee).toLocaleString('ja-JP') + ' kcal',
+      subs: [
+        ['基礎代謝（BMR目安）', Math.round(bmr).toLocaleString('ja-JP') + ' kcal'],
+        ['緩やかな減量目安（-300kcal）', Math.round(tdee - 300).toLocaleString('ja-JP') + ' kcal'],
+        ['しっかり減量目安（-500kcal）', Math.round(tdee - 500).toLocaleString('ja-JP') + ' kcal']
+      ]
+    };
+  },
+  protein_intake_calc() {
+    const g = getVal('weight_kg') * getVal('factor');
+    return {
+      mainLabel: '1日の必要たんぱく質目安',
+      mainValue: Math.round(g) + ' g / 日',
+      subs: [
+        ['1食あたり目安（3食分割）', Math.round(g / 3) + ' g'],
+        ['鶏むね肉（100g=22g）換算', Math.round((g / 22) * 100) + ' g'],
+        ['プロテイン（1杯20g）換算', (g / 20).toFixed(1) + ' 杯分']
+      ]
+    };
+  }
+};
+
+function runCalc(calcId) {
+  const fn = CALCULATORS[calcId];
+  if (!fn) return;
+  const out = fn();
+  document.getElementById('res-label').textContent = out.mainLabel;
+  document.getElementById('res-value').textContent = out.mainValue;
+  const subEl = document.getElementById('res-subs');
+  subEl.innerHTML = out.subs
+    .map(([k, v]) => `<div><span style="color:#475569">${k}:</span> <strong>${v}</strong></div>`)
+    .join('');
+}
+"""
+
+_INDEX_TMPL = Template(
+    """<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ site.name }} | 無料・登録不要の実用計算ツール</title>
+  <meta name="description" content="{{ site.tagline }}" />
+  <style>{{ css }}</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="./index.html">{{ site.name }}</a>
+      <p class="tagline">{{ site.tagline }}（全{{ tools | length }}ツール収録）</p>
+    </header>
+
+    <div class="card" style="padding:14px 16px;">
+      <input id="tool-search" type="search" placeholder="キーワードで絞り込み（例：NISA、電気代、BMI、コーヒー…）" oninput="filterTools()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;" />
+      <div class="cta-row" style="margin-top:10px;">
+        <button type="button" class="btn" onclick="setCat('')">すべて ({{ tools | length }})</button>
+        {% for cat in categories %}
+        <button type="button" class="btn btn-outline" onclick="setCat('{{ cat }}')">{{ cat }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <section class="grid" id="tool-grid">
+      {% for t in tools %}
+      <a class="card tool-card" data-cat="{{ t.category }}" data-text="{{ t.title }} {{ t.description }} {{ t.keywords | join(' ') }}" href="./tools/{{ t.slug }}.html">
+        <span class="badge">{{ t.category }}</span>
+        <h2 style="font-size:1.05rem;margin:0 0 6px;">{{ t.title }}</h2>
+        <p style="font-size:0.88rem;color:#475569;margin:0;">{{ t.description }}</p>
+      </a>
+      {% endfor %}
+    </section>
+    <script>
+      let activeCat = '';
+      function setCat(c) { activeCat = c; filterTools(); }
+      function filterTools() {
+        const q = (document.getElementById('tool-search').value || '').toLowerCase().trim();
+        document.querySelectorAll('#tool-grid .tool-card').forEach(el => {
+          const catOk = !activeCat || el.dataset.cat === activeCat;
+          const textOk = !q || el.dataset.text.toLowerCase().includes(q);
+          el.style.display = (catOk && textOk) ? 'block' : 'none';
+        });
+      }
+    </script>
+
+    <section class="card" style="margin-top:20px;">
+      <h2 style="font-size:1.05rem;margin:0 0 6px;">印刷して使えるA4ワークシート（PDFテンプレート）</h2>
+      <p style="font-size:0.9rem;color:#475569;margin:0;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</p>
+      {% if store.booth_shop_url %}
+      <div class="cta-row">
+        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHで詳細を見る</a>
+      </div>
+      {% else %}
+      <p style="font-size:0.85rem;color:#64748b;margin:8px 0 0;">※BOOTH公開URLを config/monetization.yaml に設定すると購入ボタンが表示されます。</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      <p>&copy; {{ year }} {{ site.name }} | 本サイトの計算結果は一般的な目安です。</p>
+    </footer>
+  </div>
+</body>
+</html>
+"""
+)
+
+_TOOL_TMPL = Template(
+    """<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ tool.title }} | {{ site.name }}</title>
+  <meta name="description" content="{{ tool.description }}" />
+  <meta name="keywords" content="{{ tool.keywords | join(', ') }}" />
+  <script type="application/ld+json">{{ json_ld }}</script>
+  <style>{{ css }}</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="../index.html">&larr; {{ site.name }}</a>
+      <p class="tagline">{{ tool.category }} / 無料・登録不要</p>
+    </header>
+
+    <main class="card">
+      <span class="badge">{{ tool.category }}</span>
+      <h1 style="font-size:1.35rem;margin:0 0 8px;">{{ tool.title }}</h1>
+      <p style="color:#475569;margin:0 0 18px;">{{ tool.description }}</p>
+
+      {% for inp in tool.inputs %}
+      <div class="field">
+        <label for="in-{{ inp.id }}">{{ inp.label }}</label>
+        <div class="field-row">
+          <input id="in-{{ inp.id }}" type="number" value="{{ inp.default }}" min="{{ inp.min }}" step="{{ inp.step }}" oninput="runCalc('{{ tool.calculator_id }}')" />
+          <span class="unit">{{ inp.unit }}</span>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="result-box" aria-live="polite">
+        <div id="res-label" style="font-size:0.9rem;font-weight:600;">計算結果</div>
+        <div id="res-value" class="result-main">-</div>
+        <div id="res-subs" class="result-sub"></div>
+      </div>
+    </main>
+
+    <section class="card">
+      <h2 style="font-size:1.05rem;margin:0 0 6px;">関連アイテム・おすすめ書籍</h2>
+      <p style="font-size:0.9rem;color:#475569;margin:0;">{{ tool.recommendation_label }}</p>
+      <div class="cta-row">
+        <a class="btn" href="{{ links.rakuten }}" target="_blank" rel="noopener noreferrer sponsored">楽天市場で探す</a>
+        <a class="btn btn-outline" href="{{ links.amazon }}" target="_blank" rel="noopener noreferrer sponsored">Amazonで探す</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1.05rem;margin:0 0 4px;">よくある質問（FAQ）</h2>
+      {% for item in tool.faq %}
+      <div class="faq-item">
+        <p class="faq-q">Q. {{ item.q }}</p>
+        <p style="margin:0;color:#334155;font-size:0.92rem;">A. {{ item.a }}</p>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1.0rem;margin:0 0 10px;">他の便利な計算ツール</h2>
+      <div class="cta-row">
+        {% for rel in related %}
+        <a class="btn btn-outline" href="./{{ rel.slug }}.html">{{ rel.title }}</a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <footer>
+      <p>&copy; {{ year }} {{ site.name }} | 計算結果は参考目安です。</p>
+    </footer>
+  </div>
+  <script src="../assets/calculators.js"></script>
+  <script>runCalc('{{ tool.calculator_id }}');</script>
+</body>
+</html>
+"""
+)
+
+
+def build_site(
+    *,
+    output_dir: Path,
+    tools: list[ToolSpec] | None = None,
+    monetization: MonetizationConfig | None = None,
+) -> BuildResult:
+    """静的サイト一式（トップ・各ツール・JS・sitemap.xml・robots.txt）を生成する。"""
+    tool_list = tools if tools is not None else load_tools()
+    mon = monetization if monetization is not None else load_monetization()
+    now = datetime.now(timezone.utc)
+
+    tools_dir = output_dir / "tools"
+    assets_dir = output_dir / "assets"
+    tools_dir.mkdir(parents=True, exist_ok=True)
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    (assets_dir / "calculators.js").write_text(_CALCULATORS_JS.strip() + "\n", encoding="utf-8")
+
+    # トップページ生成
+    categories = list(dict.fromkeys(t.category for t in tool_list))
+    index_html = _INDEX_TMPL.render(
+        site=mon.site,
+        store=mon.digital_store,
+        tools=tool_list,
+        categories=categories,
+        css=_COMMON_CSS,
+        year=now.year,
+    )
+    (output_dir / "index.html").write_text(index_html, encoding="utf-8")
+
+    # 各ツールページ生成
+    base_url = mon.site.base_url.rstrip("/")
+    sitemap_urls = [f"{base_url}/index.html"]
+
+    for tool in tool_list:
+        links = build_affiliate_links(tool.recommendation_query, mon.affiliate)
+        related = [t for t in tool_list if t.slug != tool.slug][:4]
+        ld_obj = {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": tool.title,
+            "description": tool.description,
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "All",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
+        }
+        html = _TOOL_TMPL.render(
+            site=mon.site,
+            tool=tool,
+            links=links,
+            related=related,
+            json_ld=json.dumps(ld_obj, ensure_ascii=False),
+            css=_COMMON_CSS,
+            year=now.year,
+        )
+        (tools_dir / f"{tool.slug}.html").write_text(html, encoding="utf-8")
+        sitemap_urls.append(f"{base_url}/tools/{tool.slug}.html")
+
+    # sitemap.xml & robots.txt
+    lastmod = now.strftime("%Y-%m-%d")
+    url_entries = "\n".join(
+        f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod></url>" for u in sitemap_urls
+    )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{url_entries}\n"
+        "</urlset>\n"
+    )
+    (output_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+    (output_dir / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n",
+        encoding="utf-8",
+    )
+
+    return BuildResult(
+        output_dir=str(output_dir),
+        pages_generated=1 + len(tool_list),
+        built_at=now,
+    )

@@ -1,0 +1,39 @@
+name: Deploy Micro Tool Site to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # 毎週月曜 00:00 UTC (09:00 JST) にサイトマップ日付更新・自動再ビルド
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build static site and run tests
+        run: |
+          uv sync --python 3.12
+          uv run pytest -q
+          uv run tool-factory build --site-only --output dist/site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

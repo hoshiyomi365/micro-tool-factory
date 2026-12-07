@@ -1,0 +1,30 @@
+[project]
+name = "micro-tool-factory"
+version = "0.1.0"
+description = "維持費$0で実用Webミニツール静的サイトとデジタルPDFテンプレートを自動生成するファクトリ"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1.4",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.0",
+    "reportlab>=4.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+tool-factory = "micro_tool_factory.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/micro_tool_factory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

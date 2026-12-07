@@ -1,0 +1,452 @@
+tools:
+  - slug: nisa-compound
+    title: "新NISA 積立・複利シミュレーター"
+    category: "家計・資産"
+    description: "毎月の積立額・想定年利・運用年数から、将来の資産額・元本・運用益を1秒で計算します。"
+    keywords: ["新NISA", "積立計算", "複利シミュレーター", "つみたて投資枠"]
+    calculator_id: "nisa_compound"
+    inputs:
+      - { id: "monthly", label: "毎月の積立額", unit: "円", default: 30000, min: 1000, step: 1000 }
+      - { id: "rate", label: "想定年利（年率）", unit: "%", default: 5.0, min: 0.1, step: 0.1 }
+      - { id: "years", label: "運用年数", unit: "年", default: 20, min: 1, step: 1 }
+    recommendation_label: "新NISA・インデックス投資の定番入門書をチェック"
+    recommendation_query: "新NISA インデックス投資 入門書"
+    faq:
+      - q: "新NISAの運用益には税金がかかりますか？"
+        a: "新NISA口座内の運用益は非課税です。本ツールは非課税前提で複利計算しています。"
+      - q: "利回りは何%で計算するのが現実的ですか？"
+        a: "全世界株式やS&P500などの長期積立では、保守的に年3〜5%程度で試算するケースが一般的です。"
+
+  - slug: furusato-limit
+    title: "ふるさと納税 控除上限めやす計算機"
+    category: "家計・資産"
+    description: "給与年収と家族構成から、自己負担2,000円で収まるふるさと納税の寄付上限目安を簡易計算します。"
+    keywords: ["ふるさと納税", "上限額", "控除計算", "シミュレーター"]
+    calculator_id: "furusato_limit"
+    inputs:
+      - { id: "income", label: "給与年収（額面）", unit: "万円", default: 500, min: 200, step: 10 }
+      - { id: "spouse", label: "配偶者控除あり（0=なし / 1=あり）", unit: "人", default: 0, min: 0, step: 1 }
+      - { id: "dependents", label: "16歳以上の扶養家族", unit: "人", default: 0, min: 0, step: 1 }
+    recommendation_label: "楽天ふるさと納税の人気返礼品ランキングを見る"
+    recommendation_query: "ふるさと納税 返礼品 人気"
+    faq:
+      - q: "計算結果は厳密な上限額ですか？"
+        a: "簡易目安です。住宅ローン控除や医療費控除がある場合は上限が下がるため、余裕を持って寄付してください。"
+      - q: "ワンストップ特例は何自治体まで使えますか？"
+        a: "年間5自治体以内であれば確定申告不要のワンストップ特例制度を利用できます。"
+
+  - slug: mortgage-calc
+    title: "住宅ローン 毎月返済・総利息シミュレーター"
+    category: "家計・資産"
+    description: "借入金額・金利・返済期間から、元利均等返済の毎月返済額と総支払利息を即座に算出します。"
+    keywords: ["住宅ローン", "返済シミュレーション", "金利計算", "元利均等"]
+    calculator_id: "mortgage_calc"
+    inputs:
+      - { id: "principal", label: "借入金額", unit: "万円", default: 3500, min: 100, step: 50 }
+      - { id: "rate", label: "借入金利（年率）", unit: "%", default: 0.7, min: 0.1, step: 0.05 }
+      - { id: "years", label: "返済期間", unit: "年", default: 35, min: 1, step: 1 }
+    recommendation_label: "住宅ローン・家計見直しの解説本を探す"
+    recommendation_query: "住宅ローン 金利 選び方 本"
+    faq:
+      - q: "変動金利が上昇したらどれくらい増えますか？"
+        a: "金利欄を0.5%や1.0%上げて再計算すると、金利上昇時の毎月負担増をすぐに比較できます。"
+      - q: "ボーナス払いは含まれていますか？"
+        a: "いいえ、毎月均等返済（ボーナス払いなし）での安全な試算結果です。"
+
+  - slug: electricity-cost
+    title: "家電・エアコン 電気代＆買替回収シミュレーター"
+    category: "節約・生活"
+    description: "消費電力(W)と1日の使用時間から、1日・1ヶ月・1年の電気代を計算します。"
+    keywords: ["電気代計算", "エアコン電気代", "消費電力", "節電"]
+    calculator_id: "electricity_cost"
+    inputs:
+      - { id: "watts", label: "消費電力", unit: "W", default: 600, min: 1, step: 10 }
+      - { id: "hours", label: "1日の使用時間", unit: "時間", default: 8, min: 0.5, step: 0.5 }
+      - { id: "unit_price", label: "電気代単価（目安31円）", unit: "円/kWh", default: 31, min: 10, step: 1 }
+    recommendation_label: "消費電力を可視化できるスマートプラグ・電力計を見る"
+    recommendation_query: "ワットモニター スマートプラグ 電力計測"
+    faq:
+      - q: "電気代単価の標準はいくらですか？"
+        a: "全国家庭電気製品公正取引協議会の目安単価である 31円/kWh を初期値にしています。"
+      - q: "エアコンの消費電力はどこを見ればわかりますか？"
+        a: "本体側面の定格銘板や取扱説明書の「定格消費電力（W）」を確認してください。"
+
+  - slug: subscription-audit
+    title: "サブスク年間コスト診断＆10年換算計算機"
+    category: "節約・生活"
+    description: "動画・音楽・クラウド等の月額サブスク合計から、年間コストと10年累計・見直し節約額を計算します。"
+    keywords: ["サブスク管理", "固定費見直し", "年間コスト", "節約"]
+    calculator_id: "subscription_audit"
+    inputs:
+      - { id: "video", label: "動画・音楽配信（合計）", unit: "円/月", default: 2500, min: 0, step: 100 }
+      - { id: "cloud", label: "スマホ・クラウド・AI（合計）", unit: "円/月", default: 3500, min: 0, step: 100 }
+      - { id: "other", label: "ジム・その他月額サービス", unit: "円/月", default: 4000, min: 0, step: 100 }
+    recommendation_label: "固定費見直し・家計管理の人気アイテムを見る"
+    recommendation_query: "家計簿 固定費 節約 本"
+    faq:
+      - q: "解約を忘れにくくするコツはありますか？"
+        a: "四半期に1回、クレジットカード明細の定期課金をA4シートに書き出して棚卸しするのが確実です。"
+      - q: "年払いにするとお得ですか？"
+        a: "継続確定のサービスなら年払いで15〜20%安くなることが多い一方、使わないリスクに注意が必要です。"
+
+  - slug: point-net-price
+    title: "ポイント還元率・実質価格比較計算機"
+    category: "節約・生活"
+    description: "販売価格・送料・ポイント還元率から、送料とポイントを差し引いた「本当の実質価格」を計算します。"
+    keywords: ["実質価格", "ポイント還元", "楽天SPU", "価格比較"]
+    calculator_id: "point_net_price"
+    inputs:
+      - { id: "price", label: "商品価格（税込）", unit: "円", default: 12000, min: 1, step: 100 }
+      - { id: "shipping", label: "送料", unit: "円", default: 550, min: 0, step: 50 }
+      - { id: "point_rate", label: "ポイント還元率", unit: "%", default: 8.5, min: 0, step: 0.5 }
+    recommendation_label: "楽天市場のリアルタイム売れ筋ランキングをチェック"
+    recommendation_query: "ランキング 日用品 まとめ買い"
+    faq:
+      - q: "ポイント計算は税込と税抜どちらが対象ですか？"
+        a: "サービスによって異なりますが、本ツールは概算比較のため商品価格ベースで算出しています。"
+      - q: "送料にもポイントは付きますか？"
+        a: "原則として送料はポイント付与対象外のため、商品価格のみに還元率を掛けています。"
+
+  - slug: exam-study-pace
+    title: "資格試験 逆算勉強スケジュール計算機"
+    category: "学習・仕事"
+    description: "試験日までの残り日数とテキスト総量（ページ数・問題数）から、1日あたりの必要ノルマを自動計算します。"
+    keywords: ["資格勉強", "スケジュール計算", "逆算計画", "試験対策"]
+    calculator_id: "exam_study_pace"
+    inputs:
+      - { id: "total_units", label: "総ページ数または総問題数", unit: "ページ/問", default: 400, min: 10, step: 10 }
+      - { id: "rounds", label: "目標周回数（復習込み）", unit: "周", default: 3, min: 1, step: 1 }
+      - { id: "days_left", label: "試験日までの残り日数", unit: "日", default: 60, min: 1, step: 1 }
+    recommendation_label: "資格勉強が捗る学習タイマー・文具をチェック"
+    recommendation_query: "勉強 タイマー 学習 タイムロッキング"
+    faq:
+      - q: "予備日はどのくらい見込むべきですか？"
+        a: "本ツールは安全のため残り日数の85%を実稼働日として1日ノルマを算出しています。"
+      - q: "何周するのがおすすめですか？"
+        a: "問題集は最低3周（1周目理解、2周目弱点抽出、3周目定着）を目安にする合格者が多いです。"
+
+  - slug: hourly-overtime
+    title: "月給→時給換算＆残業代めやす計算機"
+    category: "学習・仕事"
+    description: "月給と月の所定労働時間から基礎時給・法定時間外（1.25倍）の残業代目安を瞬時に計算します。"
+    keywords: ["時給換算", "残業代計算", "給与計算", "労働時間"]
+    calculator_id: "hourly_overtime"
+    inputs:
+      - { id: "monthly_salary", label: "月給（基本給＋対象手当）", unit: "円", default: 280000, min: 50000, step: 5000 }
+      - { id: "base_hours", label: "月の平均所定労働時間", unit: "時間", default: 160, min: 40, step: 1 }
+      - { id: "overtime_hours", label: "月の残業時間", unit: "時間", default: 20, min: 0, step: 1 }
+    recommendation_label: "デスクワーク効率化アイテム・ビジネス書を探す"
+    recommendation_query: "仕事術 時間管理 デスク 便利グッズ"
+    faq:
+      - q: "残業代の割増率は何倍ですか？"
+        a: "法定時間外労働（月60時間以下）の基準である 1.25倍 で試算しています。"
+      - q: "通勤手当は基礎時給に含まれますか？"
+        a: "通勤手当・家族手当・住宅手当などは原則として算定基礎から除外されます。"
+
+  - slug: bill-splitter
+    title: "飲み会・旅行 傾斜割り勘計算機"
+    category: "節約・生活"
+    description: "合計金額から、多めに出す人・普通の人・少なめの人の傾斜配分を100円単位で自動計算します。"
+    keywords: ["割り勘計算", "傾斜配分", "幹事ツール", "飲み会"]
+    calculator_id: "bill_splitter"
+    inputs:
+      - { id: "total", label: "お会計合計金額", unit: "円", default: 36000, min: 500, step: 500 }
+      - { id: "high_count", label: "多めに出す人数（1.3倍）", unit: "人", default: 2, min: 0, step: 1 }
+      - { id: "mid_count", label: "通常の人数（1.0倍）", unit: "人", default: 4, min: 0, step: 1 }
+    recommendation_label: "幹事・旅行に役立つ便利グッズを見る"
+    recommendation_query: "旅行 パッキング ポーチ 便利グッズ"
+    faq:
+      - q: "端数はどう処理されますか？"
+        a: "集金しやすいように100円単位で切り上げし、合計との差額（お釣り／二次会プール額）も表示します。"
+      - q: "全員均等で割るには？"
+        a: "「多めに出す人数」を 0 に設定してください。"
+
+  - slug: moving-boxes
+    title: "引っ越し・断捨離 段ボール＆トラック目安計算機"
+    category: "節約・生活"
+    description: "世帯人数と荷物量レベルから、必要な段ボール箱数とトラックサイズの目安を計算します。"
+    keywords: ["引っ越し", "段ボール数", "トラックサイズ", "断捨離"]
+    calculator_id: "moving_boxes"
+    inputs:
+      - { id: "people", label: "世帯人数", unit: "人", default: 2, min: 1, step: 1 }
+      - { id: "volume_level", label: "荷物量（1=少なめ / 2=標準 / 3=多め）", unit: "段階", default: 2, min: 1, step: 1 }
+      - { id: "books_boxes", label: "本・書類の追加箱数", unit: "箱", default: 5, min: 0, step: 1 }
+    recommendation_label: "引っ越し用段ボール・梱包資材セットを見る"
+    recommendation_query: "引っ越し 段ボール セット 梱包"
+    faq:
+      - q: "本や食器はどのサイズの箱がよいですか？"
+        a: "重くなる本・食器類は小さめのSサイズ（100サイズ）に詰めると底抜けを防げます。"
+      - q: "段ボールは何枚余分に用意すべきですか？"
+        a: "目安箱数にプラス5枚ほど余裕を持っておくと直前の荷造りがスムーズです。"
+
+  - slug: ideco-tax-save
+    title: "iDeCo（イデコ）年間節税額シミュレーター"
+    category: "家計・資産"
+    description: "毎月のiDeCo掛金と年収から、所得税・住民税の年間節税額と10年累計節税額を試算します。"
+    keywords: ["iDeCo", "節税計算", "所得控除", "老後資金"]
+    calculator_id: "ideco_tax_save"
+    inputs:
+      - { id: "monthly", label: "毎月の掛金", unit: "円", default: 23000, min: 5000, step: 1000 }
+      - { id: "tax_rate", label: "所得税＋住民税の合計税率目安", unit: "%", default: 20, min: 15, step: 5 }
+      - { id: "years", label: "積立年数", unit: "年", default: 20, min: 1, step: 1 }
+    recommendation_label: "iDeCo・新NISAの最新ガイドブックを探す"
+    recommendation_query: "iDeCo 新NISA 節税 本"
+    faq:
+      - q: "年収500万円の合計税率の目安は？"
+        a: "所得税10%＋住民税10%＝合計20%前後が一般的な目安です。"
+      - q: "掛金は全額所得控除になりますか？"
+        a: "はい、iDeCoの掛金は小規模企業共済等掛金控除として全額が所得控除の対象です。"
+
+  - slug: emergency-fund
+    title: "生活防衛資金 目標額＆達成月数計算機"
+    category: "家計・資産"
+    description: "毎月の生活費と目標月数、現在の貯蓄額・毎月積立額から、生活防衛資金のゴールと達成時期を計算します。"
+    keywords: ["生活防衛資金", "貯蓄計算", "家計管理", "緊急資金"]
+    calculator_id: "emergency_fund"
+    inputs:
+      - { id: "monthly_expense", label: "1ヶ月の生活費", unit: "万円", default: 22, min: 5, step: 1 }
+      - { id: "target_months", label: "目標月数（目安6〜12ヶ月）", unit: "ヶ月", default: 6, min: 3, step: 1 }
+      - { id: "current_save", label: "現在の貯蓄額", unit: "万円", default: 50, min: 0, step: 5 }
+      - { id: "monthly_save", label: "毎月の貯蓄ペース", unit: "万円", default: 4, min: 0.5, step: 0.5 }
+    recommendation_label: "貯蓄・家計管理の定番書籍をチェック"
+    recommendation_query: "家計管理 貯蓄 初心者 本"
+    faq:
+      - q: "生活防衛資金は何ヶ月分が目安ですか？"
+        a: "会社員なら生活費の6ヶ月分、自営業・フリーランスなら12ヶ月分を目安にするのが一般的です。"
+      - q: "生活防衛資金は投資に回すべきですか？"
+        a: "急な出費にすぐ引き出せるよう、元本保証の普通預金などで確保するのが基本です。"
+
+  - slug: car-cost-calc
+    title: "車の年間維持費＆1kmあたりコスト計算機"
+    category: "家計・資産"
+    description: "駐車場・保険・税金・車検積立・ガソリン代から、マイカーの年間維持費と月額・1kmコストを算出します。"
+    keywords: ["車 維持費", "カーシェア比較", "自動車保険", "家計見直し"]
+    calculator_id: "car_cost_calc"
+    inputs:
+      - { id: "parking_month", label: "月極駐車場代", unit: "円/月", default: 12000, min: 0, step: 1000 }
+      - { id: "annual_fixed", label: "税金・保険・車検積立（年合計）", unit: "円/年", default: 180000, min: 0, step: 10000 }
+      - { id: "annual_km", label: "年間走行距離", unit: "km", default: 8000, min: 100, step: 500 }
+      - { id: "fuel_per_km", label: "1kmあたり燃料代目安", unit: "円/km", default: 12, min: 1, step: 1 }
+    recommendation_label: "カー用品・洗車・ドラレコの人気アイテムを見る"
+    recommendation_query: "ドライブレコーダー カー用品 人気"
+    faq:
+      - q: "普通車の年間維持費の相場は？"
+        a: "駐車場代込みで年間35万〜55万円（月3万〜4.5万円）程度が一般的な目安です。"
+      - q: "カーシェアとどちらが得か判断するには？"
+        a: "算出した月額維持費と、カーシェアの月間利用予定額を比べると簡単に判断できます。"
+
+  - slug: bonus-take-home
+    title: "ボーナス手取り額 簡易シミュレーター"
+    category: "家計・資産"
+    description: "賞与の額面金額から、社会保険料と源泉所得税を差し引いた手取り目安を即計算します。"
+    keywords: ["ボーナス 手取り", "賞与計算", "社会保険料", "所得税"]
+    calculator_id: "bonus_take_home"
+    inputs:
+      - { id: "gross", label: "ボーナス額面", unit: "万円", default: 50, min: 1, step: 5 }
+      - { id: "social_rate", label: "社会保険料率目安（約15%）", unit: "%", default: 15.0, min: 10, step: 0.5 }
+      - { id: "tax_rate", label: "源泉所得税率目安（約6〜10%）", unit: "%", default: 8.0, min: 0, step: 1 }
+    recommendation_label: "ボーナスで買いたい人気家電・ご褒美アイテムを見る"
+    recommendation_query: "家電 ランキング 人気 時短"
+    faq:
+      - q: "ボーナスの手取りは額面の何割くらいですか？"
+        a: "一般的に額面の75%〜80%程度が手取りになるケースが多いです。"
+      - q: "ボーナスにも住民税は引かれますか？"
+        a: "いいえ、住民税は毎月の給与から徴収されるためボーナスからは天引きされません。"
+
+  - slug: water-heater-cost
+    title: "お風呂・シャワー ガス代＆水道代計算機"
+    category: "節約・生活"
+    description: "シャワーの使用分数から、1回・1ヶ月・1年間の水道代＋ガス代（給湯費）の合計を算出します。"
+    keywords: ["シャワー ガス代", "水道代計算", "お風呂 節約", "節水シャワー"]
+    calculator_id: "water_heater_cost"
+    inputs:
+      - { id: "minutes", label: "1回のシャワー流しっぱなし時間", unit: "分", default: 15, min: 1, step: 1 }
+      - { id: "people", label: "1日に浴びる人数", unit: "人", default: 2, min: 1, step: 1 }
+      - { id: "flow_rate", label: "流量（通常10L / 節水6L）", unit: "L/分", default: 10, min: 4, step: 1 }
+    recommendation_label: "節水シャワーヘッドの人気ランキングをチェック"
+    recommendation_query: "節水 シャワーヘッド 人気"
+    faq:
+      - q: "湯船とシャワーはどちらが安いですか？"
+        a: "1人暮らしで15分以内ならシャワー、2人以上なら湯船（約200L）の方が安くなりやすいです。"
+      - q: "節水シャワーヘッドの効果は？"
+        a: "流量を10L/分から6〜7L/分に減らして再計算すると、年間の水道・ガス代節約額が分かります。"
+
+  - slug: ev-vs-gas
+    title: "ガソリン代・燃費＆ドライブ燃料費計算機"
+    category: "節約・生活"
+    description: "走行距離・車の燃費・ガソリン単価から、ドライブや通勤にかかる燃料代と必要給油量を計算します。"
+    keywords: ["ガソリン代計算", "燃費計算", "ドライブ費用", "通勤コスト"]
+    calculator_id: "ev_vs_gas"
+    inputs:
+      - { id: "distance", label: "走行距離", unit: "km", default: 200, min: 1, step: 10 }
+      - { id: "mpg", label: "実燃費", unit: "km/L", default: 16, min: 3, step: 0.5 }
+      - { id: "gas_price", label: "ガソリン単価", unit: "円/L", default: 175, min: 100, step: 1 }
+    recommendation_label: "ドライブ・車中泊の便利グッズを探す"
+    recommendation_query: "車 スマホホルダー 充電器 便利グッズ"
+    faq:
+      - q: "カタログ燃費と実燃費の差はどれくらい？"
+        a: "WLTCモードの8割前後を実燃費の目安として入力すると現実的な金額になります。"
+      - q: "高速道路の往復計算をしたいときは？"
+        a: "片道距離の2倍を走行距離に入力してください。"
+
+  - slug: unit-price-compare
+    title: "どっちがお得？単位価格（1g/1mlあたり）比較計算機"
+    category: "節約・生活"
+    description: "容量の違う2つの商品（AとB）の価格と内容量から、100g/100mlあたりの単価を比較して安い方を判定します。"
+    keywords: ["単価比較", "グラム計算", "スーパー節約", "お得判定"]
+    calculator_id: "unit_price_compare"
+    inputs:
+      - { id: "price_a", label: "商品Aの価格", unit: "円", default: 398, min: 1, step: 1 }
+      - { id: "qty_a", label: "商品Aの内容量（g / ml / 枚）", unit: "量", default: 400, min: 1, step: 1 }
+      - { id: "price_b", label: "商品Bの価格", unit: "円", default: 598, min: 1, step: 1 }
+      - { id: "qty_b", label: "商品Bの内容量（g / ml / 枚）", unit: "量", default: 650, min: 1, step: 1 }
+    recommendation_label: "日用品の大容量まとめ買い・詰め替えパックを見る"
+    recommendation_query: "日用品 まとめ買い 大容量 洗剤"
+    faq:
+      - q: "ティッシュやトイレットペーパーの比較にも使えますか？"
+        a: "はい、組数やメートル数を内容量に入力すれば同じように1単位あたりの価格を比較できます。"
+      - q: "大容量の方が必ず安いですか？"
+        a: "特売時は通常サイズの方が単価が安いことも多いため、本ツールでの確認が有効です。"
+
+  - slug: rice-water-calc
+    title: "お米の合数→重さ・水加減・炊き上がり量計算機"
+    category: "節約・生活"
+    description: "炊きたいお米の合数から、生米の重さ(g)・必要な水の量(ml)・炊き上がり重量と茶碗杯数を計算します。"
+    keywords: ["米 合数 グラム", "水加減", "炊飯計算", "料理計量"]
+    calculator_id: "rice_water_calc"
+    inputs:
+      - { id: "gou", label: "お米の合数", unit: "合", default: 2, min: 0.5, step: 0.5 }
+      - { id: "water_ratio", label: "水加減（1.0=標準 / 1.1=やわらかめ）", unit: "倍", default: 1.0, min: 0.8, step: 0.05 }
+    recommendation_label: "美味しいお米・キッチンスケール・炊飯器をチェック"
+    recommendation_query: "デジタル キッチンスケール 0.1g お米"
+    faq:
+      - q: "お米1合は何グラムですか？"
+        a: "精白米1合は約150g、炊き上がりは約330g（茶碗約2杯分）が基準です。"
+      - q: "鍋で炊くときの水の量は？"
+        a: "白米1合に対して水200ml（浸水後なら180〜200ml）を目安に算出しています。"
+
+  - slug: coffee-ratio-calc
+    title: "ハンドドリップ コーヒー豆・お湯の黄金比計算機"
+    category: "節約・生活"
+    description: "飲みたい杯数・1杯あたりの量・比率から、最適なコーヒー豆のグラム数と注湯量を瞬時に計算します。"
+    keywords: ["コーヒー 黄金比", "ハンドドリップ", "豆の量", "お湯の量"]
+    calculator_id: "coffee_ratio_calc"
+    inputs:
+      - { id: "cups", label: "淹れたい杯数", unit: "杯", default: 2, min: 1, step: 1 }
+      - { id: "ml_per_cup", label: "1杯あたりの出来上がり量", unit: "ml", default: 150, min: 80, step: 10 }
+      - { id: "ratio", label: "お湯の比率（1:15=標準 / 1:13=濃いめ）", unit: "倍", default: 15, min: 10, step: 1 }
+    recommendation_label: "コーヒードリッパー・スケール・おすすめ焙煎豆を見る"
+    recommendation_query: "コーヒースケール タイマー ドリッパー"
+    faq:
+      - q: "蒸らしのお湯の量はどれくらい？"
+        a: "豆の重さの約2倍（豆20gならお湯40ml）で30秒ほど蒸らすのが基本です。"
+      - q: "アイスコーヒーの場合はどう調整すればよいですか？"
+        a: "比率を1:10〜1:12に濃いめに設定し、出来上がり量の約4割を氷に置き換えます。"
+
+  - slug: freelance-hourly
+    title: "フリーランス・副業 目標年収→必要時給計算機"
+    category: "学習・仕事"
+    description: "目標年収と週の稼働時間・請求可能率（営業や事務を除く割合）から、設定すべき最低時給単価を逆算します。"
+    keywords: ["フリーランス 単価", "副業 時給", "単価設定", "独立計算"]
+    calculator_id: "freelance_hourly"
+    inputs:
+      - { id: "target_income", label: "目標年商（売上）", unit: "万円", default: 600, min: 50, step: 50 }
+      - { id: "hours_per_week", label: "週の総労働時間", unit: "時間", default: 35, min: 5, step: 5 }
+      - { id: "billable_rate", label: "請求可能率（実制作の割合）", unit: "%", default: 70, min: 20, step: 5 }
+    recommendation_label: "フリーランス経理・確定申告・単価交渉の本を探す"
+    recommendation_query: "フリーランス 確定申告 単価交渉 本"
+    faq:
+      - q: "請求可能率とは何ですか？"
+        a: "総労働時間のうちクライアントへ請求できる実作業時間の割合です。営業・経理を除くと60〜75%が現実的です。"
+      - q: "年間稼働週数は何週で計算していますか？"
+        a: "年末年始・休暇・体調不良を考慮し、年間46週稼働で保守的に試算しています。"
+
+  - slug: reading-time-calc
+    title: "読書ペース・積読消化日数シミュレーター"
+    category: "学習・仕事"
+    description: "本の総ページ数と1日の読書時間から、1冊を読み終える日数と年間読破冊数を計算します。"
+    keywords: ["読書時間", "積読消化", "読書ペース", "年間冊数"]
+    calculator_id: "reading_time_calc"
+    inputs:
+      - { id: "pages", label: "本の総ページ数", unit: "ページ", default: 280, min: 20, step: 20 }
+      - { id: "mins_per_day", label: "1日の読書時間", unit: "分", default: 30, min: 5, step: 5 }
+      - { id: "pages_per_min", label: "1分あたり読めるページ数（目安0.8〜1.5）", unit: "p/分", default: 1.0, min: 0.3, step: 0.1 }
+    recommendation_label: "話題のビジネス書・Kindle端末をチェック"
+    recommendation_query: "Kindle Paperwhite ビジネス書 ベストセラー"
+    faq:
+      - q: "平均的な読書速度はどれくらいですか？"
+        a: "ビジネス書で1分あたり約1ページ（500〜600文字）が一般的な目安です。"
+      - q: "毎日30分読むと年間何冊読めますか？"
+        a: "280ページの本なら約10日で1冊、年間36冊以上のペースになります。"
+
+  - slug: meeting-cost-calc
+    title: "会議コスト（参加人数×時給）可視化計算機"
+    category: "学習・仕事"
+    description: "会議の参加人数・所要時間・平均人件費から、1回の会議と年間累計でかかる見えないコストを算出します。"
+    keywords: ["会議コスト", "業務効率化", "生産性", "タイムマネジメント"]
+    calculator_id: "meeting_cost_calc"
+    inputs:
+      - { id: "attendees", label: "参加人数", unit: "人", default: 6, min: 2, step: 1 }
+      - { id: "minutes", label: "1回の会議時間", unit: "分", default: 60, min: 15, step: 15 }
+      - { id: "hourly_cost", label: "1人あたり人件費単価目安", unit: "円/時", default: 4000, min: 1000, step: 500 }
+    recommendation_label: "会議効率化・ファシリテーションの定番書を見る"
+    recommendation_query: "会議 効率化 ファシリテーション 本"
+    faq:
+      - q: "人件費単価は給与時給と同じですか？"
+        a: "会社負担の社会保険料や間接費を含めると、額面時給の1.5〜2倍（3,500〜5,000円/時）が目安です。"
+      - q: "毎週定例会議の年間コストも分かりますか？"
+        a: "はい、週1回（年間50回）開催した場合の年間コストも同時に表示します。"
+
+  - slug: bmi-ideal-weight
+    title: "BMI・適正体重・美容体重計算機"
+    category: "健康・フィットネス"
+    description: "身長と体重から現在のBMI・標準体重（BMI22）・美容体重（BMI20）と目標までの差分を計算します。"
+    keywords: ["BMI計算", "適正体重", "標準体重", "ダイエット"]
+    calculator_id: "bmi_ideal_weight"
+    inputs:
+      - { id: "height_cm", label: "身長", unit: "cm", default: 170, min: 100, step: 0.5 }
+      - { id: "weight_kg", label: "現在の体重", unit: "kg", default: 65, min: 25, step: 0.5 }
+    recommendation_label: "スマホ連動の体組成計・体重計をチェック"
+    recommendation_query: "体組成計 スマホ連動 タニタ オムロン"
+    faq:
+      - q: "日本肥満学会の標準BMIはいくつですか？"
+        a: "BMI 18.5以上25未満が普通体重、最も統計的に健康的とされる標準体重は BMI 22 です。"
+      - q: "筋肉量が多い人にも当てはまりますか？"
+        a: "BMIは筋肉と脂肪を区別しないため、体脂肪率と併せて確認することをおすすめします。"
+
+  - slug: bmr-tdee-calc
+    title: "基礎代謝（BMR）＆1日の消費カロリー（TDEE）計算機"
+    category: "健康・フィットネス"
+    description: "年齢・身長・体重・活動レベルから、基礎代謝と体重維持・減量に必要な1日の目安カロリーを計算します。"
+    keywords: ["基礎代謝", "TDEE", "消費カロリー", "ダイエット計算"]
+    calculator_id: "bmr_tdee_calc"
+    inputs:
+      - { id: "age", label: "年齢", unit: "歳", default: 35, min: 15, step: 1 }
+      - { id: "height_cm", label: "身長", unit: "cm", default: 170, min: 120, step: 1 }
+      - { id: "weight_kg", label: "体重", unit: "kg", default: 65, min: 30, step: 1 }
+      - { id: "activity", label: "活動係数（1.2=座り仕事 / 1.55=週3運動）", unit: "倍", default: 1.375, min: 1.2, step: 0.05 }
+    recommendation_label: "ダイエット・筋トレ管理に便利なスマートウォッチを見る"
+    recommendation_query: "スマートウォッチ 歩数 カロリー 計測"
+    faq:
+      - q: "健康的な減量ペースの目安カロリーは？"
+        a: "TDEE（消費カロリー）から1日300〜500kcal抑えると、月に約1〜2kgの無理のない減量ペースになります。"
+      - q: "どの計算式を使っていますか？"
+        a: "国際的に広く使われる Mifflin-St Jeor 式（男女平均補正）をベースに簡易算出しています。"
+
+  - slug: protein-intake-calc
+    title: "1日の必要たんぱく質（プロテイン）目安計算機"
+    category: "健康・フィットネス"
+    description: "体重と運動習慣から、1日に摂取すべき必要たんぱく質量(g)と鶏むね肉・プロテイン換算杯数を計算します。"
+    keywords: ["たんぱく質 計算", "プロテイン 量", "筋トレ 栄養", "PFCバランス"]
+    calculator_id: "protein_intake_calc"
+    inputs:
+      - { id: "weight_kg", label: "体重", unit: "kg", default: 65, min: 30, step: 1 }
+      - { id: "factor", label: "運動係数（1.0=通常 / 1.4=有酸素 / 1.8=筋トレ）", unit: "g/kg", default: 1.4, min: 0.8, step: 0.1 }
+    recommendation_label: "コスパの良いホエイ・ソイプロテインの人気ランキングを見る"
+    recommendation_query: "ホエイプロテイン 1kg 人気 コスパ"
+    faq:
+      - q: "運動しない人の1日目安はどれくらいですか？"
+        a: "体重1kgあたり約0.8〜1.0g（体重60kgなら48〜60g）が一般的な目安です。"
+      - q: "1回で吸収できる量に上限はありますか？"
+        a: "1食20〜30gずつ、朝・昼・晩＋間食に分けて摂ると効率よく活用されやすいとされています。"
+
