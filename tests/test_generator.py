@@ -22,8 +22,10 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
     monetization = load_monetization()
     result = build_site(output_dir=tmp_path, tools=tools, monetization=monetization)
 
-    assert result.pages_generated == 26  # index + 25 tools
+    assert result.pages_generated == 27  # index + privacy + 25 tools
     assert (tmp_path / "index.html").exists()
+    assert (tmp_path / "privacy.html").exists()
+    assert (tmp_path / "assets" / "ogp.png").exists()
     assert (tmp_path / "sitemap.xml").exists()
     assert (tmp_path / "robots.txt").exists()
     js_text = (tmp_path / "assets" / "calculators.js").read_text(encoding="utf-8")

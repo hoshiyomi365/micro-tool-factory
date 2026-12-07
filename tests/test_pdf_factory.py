@@ -29,3 +29,15 @@ def test_build_booth_release_pack_creates_zip_and_listing_copy(tmp_path: Path) -
     copy_text = listing_path.read_text(encoding="utf-8")
     assert "300 円" in copy_text
     assert "https://hoshiyomi365.github.io/micro-tool-factory/" in copy_text
+
+
+def test_build_booth_cover_image_creates_1200x1200_png(tmp_path: Path) -> None:
+    """BOOTH出品用サムネイル画像(1200x1200 PNG)が正しく生成される。"""
+    from PIL import Image
+
+    from micro_tool_factory.image_factory import build_booth_cover_image
+
+    cover = build_booth_cover_image(tmp_path / "cover.png", price_jpy=300)
+    assert cover.exists()
+    with Image.open(cover) as im:
+        assert im.size == (1200, 1200)

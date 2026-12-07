@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -10,6 +11,8 @@ from urllib.parse import quote
 import yaml
 from jinja2 import Template
 from pydantic import BaseModel, Field
+
+from micro_tool_factory.image_factory import build_site_ogp_image
 
 
 class ToolInput(BaseModel):
@@ -52,6 +55,7 @@ class SiteConfig(BaseModel):
     tagline: str
     base_url: str
     language: str = "ja"
+    google_site_verification: str = ""
 
 
 class AffiliateConfig(BaseModel):
@@ -98,10 +102,22 @@ def load_tools(path: Path | None = None) -> list[ToolSpec]:
 
 
 def load_monetization(path: Path | None = None) -> MonetizationConfig:
-    """config/monetization.yaml からサイト・収益化設定を読み込む。"""
+    """config/monetization.yaml を読み込み、環境変数が設定されていれば安全に上書きする。"""
     target = path or (_repo_root() / "config" / "monetization.yaml")
     raw = yaml.safe_load(target.read_text(encoding="utf-8"))
-    return MonetizationConfig.model_validate(raw)
+    cfg = MonetizationConfig.model_validate(raw)
+    # GitHub Actions Variables/Secrets またはローカル環境変数からの注入に対応
+    if os.getenv("GOOGLE_SITE_VERIFICATION"):
+        cfg.site.google_site_verification = os.environ["GOOGLE_SITE_VERIFICATION"].strip()
+    if os.getenv("RAKUTEN_AFFILIATE_ID"):
+        cfg.affiliate.rakuten_affiliate_id = os.environ["RAKUTEN_AFFILIATE_ID"].strip()
+    if os.getenv("AMAZON_ASSOCIATE_TAG"):
+        cfg.affiliate.amazon_associate_tag = os.environ["AMAZON_ASSOCIATE_TAG"].strip()
+    if os.getenv("ADSENSE_CLIENT_ID"):
+        cfg.affiliate.adsense_client_id = os.environ["ADSENSE_CLIENT_ID"].strip()
+    if os.getenv("BOOTH_SHOP_URL"):
+        cfg.digital_store.booth_shop_url = os.environ["BOOTH_SHOP_URL"].strip()
+    return cfg
 
 
 def build_affiliate_links(query: str, aff: AffiliateConfig) -> dict[str, str]:
@@ -616,6 +632,13 @@ _INDEX_TMPL = Template(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ site.name }} | 無料・登録不要の実用計算ツール</title>
   <meta name="description" content="{{ site.tagline }}" />
+  {% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}" />{% endif %}
+  <meta property="og:title" content="{{ site.name }}" />
+  <meta property="og:description" content="{{ site.tagline }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="{{ base_url }}/assets/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  {% if affiliate.adsense_client_id %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ affiliate.adsense_client_id }}" crossorigin="anonymous"></script>{% endif %}
   <style>{{ css }}</style>
 </head>
 <body>
@@ -670,7 +693,7 @@ _INDEX_TMPL = Template(
     </section>
 
     <footer>
-      <p>&copy; {{ year }} {{ site.name }} | 本サイトの計算結果は一般的な目安です。</p>
+      <p>&copy; {{ year }} {{ site.name }} | 本サイトの計算結果は一般的な目安です。 | <a href="./privacy.html" style="color:#475569;">プライバシーポリシー・免責・PR表記</a></p>
     </footer>
   </div>
 </body>
@@ -687,6 +710,12 @@ _TOOL_TMPL = Template(
   <title>{{ tool.title }} | {{ site.name }}</title>
   <meta name="description" content="{{ tool.description }}" />
   <meta name="keywords" content="{{ tool.keywords | join(', ') }}" />
+  <meta property="og:title" content="{{ tool.title }} | {{ site.name }}" />
+  <meta property="og:description" content="{{ tool.description }}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="{{ base_url }}/assets/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  {% if affiliate.adsense_client_id %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ affiliate.adsense_client_id }}" crossorigin="anonymous"></script>{% endif %}
   <script type="application/ld+json">{{ json_ld }}</script>
   <style>{{ css }}</style>
 </head>
@@ -748,11 +777,45 @@ _TOOL_TMPL = Template(
     </section>
 
     <footer>
-      <p>&copy; {{ year }} {{ site.name }} | 計算結果は参考目安です。</p>
+      <p>&copy; {{ year }} {{ site.name }} | 計算結果は参考目安です。 | <a href="../privacy.html" style="color:#475569;">プライバシーポリシー・免責・PR表記</a></p>
     </footer>
   </div>
   <script src="../assets/calculators.js"></script>
   <script>runCalc('{{ tool.calculator_id }}');</script>
+</body>
+</html>
+"""
+)
+
+
+_PRIVACY_TMPL = Template(
+    """<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>プライバシーポリシー・免責事項・PR表記 | {{ site.name }}</title>
+  <style>{{ css }}</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="./index.html">&larr; {{ site.name }}</a>
+      <p class="tagline">プライバシーポリシー・免責事項・広告表記</p>
+    </header>
+    <main class="card">
+      <h1 style="font-size:1.3rem;margin:0 0 12px;">プライバシーポリシー・免責事項</h1>
+      <h2 style="font-size:1.05rem;">1. 計算データの取り扱い</h2>
+      <p>当サイトの計算ツールはすべて利用者のブラウザ内（JavaScript）で完結して動作します。入力された数値が外部サーバーへ送信・保存されることはありません。</p>
+      <h2 style="font-size:1.05rem;">2. アフィリエイトプログラム・PR表記</h2>
+      <p>当サイトは、楽天アフィリエイト、Amazonアソシエイト・プログラム、Google AdSense 等の第三者配信広告・アフィリエイトプログラムに参加する場合があります。リンク先での商品購入やサービス申込により運営者が紹介料を受け取ることがあります。</p>
+      <h2 style="font-size:1.05rem;">3. 免責事項</h2>
+      <p>当サイトの計算結果および掲載情報は一般的な参考目安であり、税務・法務・投資・医療上の助言ではありません。実際の判断・手続きは各公的機関・金融機関・専門家の最新情報をご確認ください。当サイトの利用により生じた損害について運営者は一切の責任を負いません。</p>
+    </main>
+    <footer>
+      <p>&copy; {{ year }} {{ site.name }}</p>
+    </footer>
+  </div>
 </body>
 </html>
 """
@@ -765,7 +828,7 @@ def build_site(
     tools: list[ToolSpec] | None = None,
     monetization: MonetizationConfig | None = None,
 ) -> BuildResult:
-    """静的サイト一式（トップ・各ツール・JS・sitemap.xml・robots.txt）を生成する。"""
+    """静的サイト一式（トップ・各ツール・プライバシー・OGP・JS・sitemap.xml・robots.txt）を生成する。"""
     tool_list = tools if tools is not None else load_tools()
     mon = monetization if monetization is not None else load_monetization()
     now = datetime.now(timezone.utc)
@@ -776,22 +839,30 @@ def build_site(
     assets_dir.mkdir(parents=True, exist_ok=True)
 
     (assets_dir / "calculators.js").write_text(_CALCULATORS_JS.strip() + "\n", encoding="utf-8")
+    build_site_ogp_image(assets_dir / "ogp.png", site_name=mon.site.name, tool_count=len(tool_list))
+
+    base_url = mon.site.base_url.rstrip("/")
 
     # トップページ生成
     categories = list(dict.fromkeys(t.category for t in tool_list))
     index_html = _INDEX_TMPL.render(
         site=mon.site,
+        affiliate=mon.affiliate,
         store=mon.digital_store,
         tools=tool_list,
         categories=categories,
+        base_url=base_url,
         css=_COMMON_CSS,
         year=now.year,
     )
     (output_dir / "index.html").write_text(index_html, encoding="utf-8")
 
+    # プライバシーポリシー・免責・PR表記ページ生成
+    privacy_html = _PRIVACY_TMPL.render(site=mon.site, css=_COMMON_CSS, year=now.year)
+    (output_dir / "privacy.html").write_text(privacy_html, encoding="utf-8")
+
     # 各ツールページ生成
-    base_url = mon.site.base_url.rstrip("/")
-    sitemap_urls = [f"{base_url}/index.html"]
+    sitemap_urls = [f"{base_url}/index.html", f"{base_url}/privacy.html"]
 
     for tool in tool_list:
         links = build_affiliate_links(tool.recommendation_query, mon.affiliate)
@@ -807,9 +878,11 @@ def build_site(
         }
         html = _TOOL_TMPL.render(
             site=mon.site,
+            affiliate=mon.affiliate,
             tool=tool,
             links=links,
             related=related,
+            base_url=base_url,
             json_ld=json.dumps(ld_obj, ensure_ascii=False),
             css=_COMMON_CSS,
             year=now.year,
@@ -836,6 +909,6 @@ def build_site(
 
     return BuildResult(
         output_dir=str(output_dir),
-        pages_generated=1 + len(tool_list),
+        pages_generated=2 + len(tool_list),
         built_at=now,
     )
