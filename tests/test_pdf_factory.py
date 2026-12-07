@@ -1,8 +1,9 @@
 """デジタル商品用A4印刷PDFテンプレート自動生成工場の単体テスト。"""
 
+import zipfile
 from pathlib import Path
 
-from micro_tool_factory.pdf_factory import build_all_pdf_products
+from micro_tool_factory.pdf_factory import build_all_pdf_products, build_booth_release_pack
 
 
 def test_build_all_pdf_products_creates_valid_pdfs(tmp_path: Path) -> None:
@@ -14,3 +15,17 @@ def test_build_all_pdf_products_creates_valid_pdfs(tmp_path: Path) -> None:
         raw = pdf_path.read_bytes()
         assert raw.startswith(b"%PDF-")
         assert len(raw) > 2000
+
+
+def test_build_booth_release_pack_creates_zip_and_listing_copy(tmp_path: Path) -> None:
+    """BOOTH出品用ZIP（PDF5点+README）とコピペ原稿が正しく生成される。"""
+    zip_path, listing_path = build_booth_release_pack(output_dir=tmp_path)
+    assert zip_path.exists()
+    assert listing_path.exists()
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        names = set(zf.namelist())
+        assert len(names) == 6  # 5 PDFs + README.txt
+        assert "README.txt" in names
+    copy_text = listing_path.read_text(encoding="utf-8")
+    assert "300 円" in copy_text
+    assert "https://hoshiyomi365.github.io/micro-tool-factory/" in copy_text

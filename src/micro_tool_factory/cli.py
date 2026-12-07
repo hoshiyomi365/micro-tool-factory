@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from micro_tool_factory.generator import build_site
-from micro_tool_factory.pdf_factory import build_all_pdf_products
+from micro_tool_factory.pdf_factory import build_booth_release_pack
 
 
 def _repo_root() -> Path:
@@ -15,16 +15,16 @@ def _repo_root() -> Path:
 
 
 def _cmd_build(args: argparse.Namespace) -> int:
-    """静的サイト（10種ミニツール）とPDFテンプレート2種を一括生成する。"""
+    """静的サイト（25種ミニツール）とBOOTH出品用PDFパックを一括生成する。"""
     out = Path(args.output) if args.output else (_repo_root() / "dist" / "site")
     res = build_site(output_dir=out)
     print(f"静的サイト生成完了: {res.pages_generated} ページ -> {res.output_dir}")
 
     if not args.site_only:
         pdf_dir = Path(args.pdf_output) if args.pdf_output else (_repo_root() / "dist" / "products")
-        pdfs = build_all_pdf_products(output_dir=pdf_dir)
-        for p in pdfs:
-            print(f"PDF商品生成完了: {p} ({p.stat().st_size:,} bytes)")
+        zip_path, listing_path = build_booth_release_pack(output_dir=pdf_dir)
+        print(f"BOOTH出品ZIP生成完了: {zip_path} ({zip_path.stat().st_size:,} bytes)")
+        print(f"BOOTHコピペ原稿生成完了: {listing_path}")
     return 0
 
 

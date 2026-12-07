@@ -292,3 +292,83 @@ def build_all_pdf_products(output_dir: Path) -> list[Path]:
         build_monthly_budget_pdf(output_dir / "monthly_budget_sheet_a4.pdf"),
         build_habit_tracker_pdf(output_dir / "habit_tracker_30days_a4.pdf"),
     ]
+
+
+def build_booth_release_pack(output_dir: Path) -> tuple[Path, Path]:
+    """BOOTHへそのまま出品できるZIPファイルとコピペ用出品テキストを生成する。"""
+    import zipfile
+
+    pdfs = build_all_pdf_products(output_dir)
+    pack_dir = output_dir / "booth_pack"
+    pack_dir.mkdir(parents=True, exist_ok=True)
+
+    readme_text = (
+        "くらしのA4印刷用ワークシート 5点セット（PDF）\n"
+        "========================================\n"
+        "ご購入ありがとうございます。\n"
+        "ご家庭のプリンターやコンビニプリント（A4サイズ）で印刷して、何度でもご利用いただけます。\n"
+        "iPad / GoodNotes 等のノートアプリに読み込んで手書き管理する用途にもおすすめです。\n\n"
+        "【収録ファイル（全5点・A4縦）】\n"
+        "1. subscription_audit_sheet_a4.pdf : サブスク棚卸し＆固定費見直しワークシート\n"
+        "2. exam_reverse_schedule_a4.pdf    : 資格試験 逆算勉強スケジュール管理シート\n"
+        "3. moving_checklist_a4.pdf         : 引っ越し手続き＆荷造り完全チェックリスト\n"
+        "4. monthly_budget_sheet_a4.pdf     : 固定費・変動費・先取り貯蓄 月次家計シート\n"
+        "5. habit_tracker_30days_a4.pdf     : 30日間 習慣化＆読書・運動トラッカー\n\n"
+        "【利用規約】\n"
+        "・個人利用の範囲で何度でも印刷・複製してご使用いただけます。\n"
+        "・データの再配布・転売・自作発言はご遠慮ください。\n"
+    )
+
+    zip_path = pack_dir / "kurashi_a4_worksheets_5set.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for pdf in pdfs:
+            zf.write(pdf, arcname=pdf.name)
+        zf.writestr("README.txt", readme_text)
+
+    listing_md = """# BOOTH 出品用コピペ原稿
+
+## 商品名（そのままコピー）
+【印刷してすぐ使える】家計・固定費・資格勉強・引っ越し・習慣化 A4実用ワークシート5点セット（PDF）
+
+## 推奨価格
+300 円（税込）
+
+## カテゴリ目安
+電子書籍 / 実用・テンプレート / 素材データ
+
+## タグ（コピー用）
+家計簿, テンプレート, PDF, ワークシート, サブスク管理, 資格勉強, 習慣トラッカー, 引っ越しチェックリスト, A4印刷, GoodNotes
+
+## 商品説明文（そのままコピー）
+日々の「家計管理・固定費見直し・資格勉強・引っ越し手続き・習慣化」を、**A4用紙1枚にスッキリ整理できる印刷用PDFワークシート5点セット**です。
+
+スマホアプリが続かなかった方や、紙に書いて頭を整理したい方、iPad（GoodNotes等）で書き込みたい方におすすめです。
+
+### 収録内容（PDF 5点・すべてA4サイズ）
+1. **サブスク棚卸し＆固定費見直しシート**
+   - 見落としがちな月額課金を書き出し、年間コストと解約候補を一目で可視化。
+2. **資格試験 逆算勉強スケジュール管理シート**
+   - 試験日から逆算した1日ノルマと、問題集の3周復習チェックを1枚で管理。
+3. **引っ越し手続き＆荷造り完全チェックリスト**
+   - 退去1ヶ月前〜引っ越し後2週間までの役所・インフラ・住所変更手続きを漏れなく管理。
+4. **固定費・変動費・先取り貯蓄 月次家計シート**
+   - 毎月1枚で「手取り・先取り投資/貯蓄・固定費・変動費・黒字額」をシンプル把握。
+5. **30日間 習慣化＆読書・運動トラッカー**
+   - 最大12個の習慣を30日マスで塗りつぶして継続率を可視化。
+
+### 特徴
+- 自宅プリンター・コンビニプリント（A4）対応
+- iPad / タブレットのPDFノートアプリでもそのまま書き込み可能
+- 一度購入すれば個人利用の範囲で何度でも印刷して使えます
+
+### 連動無料Webツール
+計算の目安出しに使える無料Webツール集も公開しています：
+https://hoshiyomi365.github.io/micro-tool-factory/
+
+### 注意事項
+- デジタルデータ（ZIP形式・PDF5点＋README）のダウンロード販売です。紙の発送はありません。
+- 再配布・転売はご遠慮ください。
+"""
+    listing_path = pack_dir / "booth_listing_copy.md"
+    listing_path.write_text(listing_md, encoding="utf-8")
+    return zip_path, listing_path
