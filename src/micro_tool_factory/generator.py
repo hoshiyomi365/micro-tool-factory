@@ -757,6 +757,17 @@ _TOOL_TMPL = Template(
       </div>
     </section>
 
+    {% if store.booth_shop_url %}
+    <section class="card" style="border-color:#bfdbfe;background:#f8fbff;">
+      <span class="badge">印刷・手書き管理におすすめ</span>
+      <h2 style="font-size:1.05rem;margin:0 0 6px;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</h2>
+      <p style="font-size:0.88rem;color:#475569;margin:0;">家計・サブスク棚卸し・資格勉強・引っ越し・30日習慣化のA4印刷用PDF5点セット。GoodNotes対応。</p>
+      <div class="cta-row">
+        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHで詳細を見る（300円）</a>
+      </div>
+    </section>
+    {% endif %}
+
     <section class="card">
       <h2 style="font-size:1.05rem;margin:0 0 4px;">よくある質問（FAQ）</h2>
       {% for item in tool.faq %}
@@ -879,6 +890,7 @@ def build_site(
         html = _TOOL_TMPL.render(
             site=mon.site,
             affiliate=mon.affiliate,
+            store=mon.digital_store,
             tool=tool,
             links=links,
             related=related,

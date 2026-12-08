@@ -39,4 +39,5 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
         assert "application/ld+json" in html
         assert tool.calculator_id in html
         assert f"{tool.calculator_id}()" in js_text
+        assert "https://byosoku-tools.booth.pm/items/9328887" in html
         assert f"/tools/{tool.slug}.html" in sitemap
