@@ -41,3 +41,27 @@ def test_build_booth_cover_image_creates_1200x1200_png(tmp_path: Path) -> None:
     assert cover.exists()
     with Image.open(cover) as im:
         assert im.size == (1200, 1200)
+
+
+def test_build_booth_tax_release_pack_and_cover(tmp_path: Path) -> None:
+    """BOOTH第2弾（500円・確定申告パック）のZIP・原稿・1200x1200サムネが正しく生成される。"""
+    from PIL import Image
+
+    from micro_tool_factory.image_factory import build_booth_tax_cover_image
+    from micro_tool_factory.pdf_factory import build_booth_tax_release_pack
+
+    zip_path, listing_path = build_booth_tax_release_pack(output_dir=tmp_path)
+    assert zip_path.exists()
+    assert listing_path.exists()
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        names = set(zf.namelist())
+        assert len(names) == 6
+        assert "medical_deduction_sheet_a4.pdf" in names
+        assert "README.txt" in names
+    copy_text = listing_path.read_text(encoding="utf-8")
+    assert "500 円" in copy_text
+
+    cover = build_booth_tax_cover_image(tmp_path / "tax_cover.png", price_jpy=500)
+    assert cover.exists()
+    with Image.open(cover) as im:
+        assert im.size == (1200, 1200)

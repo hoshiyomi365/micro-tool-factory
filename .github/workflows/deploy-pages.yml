@@ -33,6 +33,7 @@ jobs:
           AMAZON_ASSOCIATE_TAG: ${{ vars.AMAZON_ASSOCIATE_TAG }}
           ADSENSE_CLIENT_ID: ${{ vars.ADSENSE_CLIENT_ID }}
           BOOTH_SHOP_URL: ${{ vars.BOOTH_SHOP_URL }}
+          BOOTH_TAX_PRODUCT_URL: ${{ vars.BOOTH_TAX_PRODUCT_URL }}
         run: |
           uv sync --python 3.12
           uv run pytest -q

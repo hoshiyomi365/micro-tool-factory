@@ -72,6 +72,9 @@ class DigitalStoreConfig(BaseModel):
     booth_shop_url: str = ""
     featured_product_title: str = ""
     featured_product_price_jpy: int = 300
+    tax_product_url: str = ""
+    tax_product_title: str = "確定申告・医療費控除・副業経費・ふるさと納税・年収の壁 完全整理A4ワークシート5点セット（PDF）"
+    tax_product_price_jpy: int = 500
 
 
 class MonetizationConfig(BaseModel):
@@ -117,6 +120,8 @@ def load_monetization(path: Path | None = None) -> MonetizationConfig:
         cfg.affiliate.adsense_client_id = os.environ["ADSENSE_CLIENT_ID"].strip()
     if os.getenv("BOOTH_SHOP_URL"):
         cfg.digital_store.booth_shop_url = os.environ["BOOTH_SHOP_URL"].strip()
+    if os.getenv("BOOTH_TAX_PRODUCT_URL"):
+        cfg.digital_store.tax_product_url = os.environ["BOOTH_TAX_PRODUCT_URL"].strip()
     return cfg
 
 
@@ -896,7 +901,10 @@ _INDEX_TMPL = Template(
       <p style="font-size:0.9rem;color:#475569;margin:0;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</p>
       {% if store.booth_shop_url %}
       <div class="cta-row">
-        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHで詳細を見る</a>
+        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">第1弾：くらし5点セットを見る（{{ store.featured_product_price_jpy }}円）</a>
+        {% if store.tax_product_url %}
+        <a class="btn btn-outline" href="{{ store.tax_product_url }}" target="_blank" rel="noopener noreferrer">第2弾：確定申告・節税5点セット（{{ store.tax_product_price_jpy }}円）</a>
+        {% endif %}
       </div>
       {% else %}
       <p style="font-size:0.85rem;color:#64748b;margin:8px 0 0;">※BOOTH公開URLを config/monetization.yaml に設定すると購入ボタンが表示されます。</p>
@@ -965,13 +973,13 @@ _TOOL_TMPL = Template(
       </div>
     </main>
 
-    {% if store.booth_shop_url %}
+    {% if cta_url %}
     <section class="card" style="border:2px solid #2563eb;background:#f8fbff;">
       <span class="badge" style="background:#2563eb;color:#fff;">次のステップ｜A4印刷・GoodNotes対応</span>
-      <h2 style="font-size:1.08rem;margin:0 0 6px;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</h2>
+      <h2 style="font-size:1.08rem;margin:0 0 6px;">{{ cta_title }}（{{ cta_price }}円）</h2>
       <p style="font-size:0.9rem;color:#334155;margin:0;">{{ booth_hook }}</p>
       <div class="cta-row">
-        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHでPDF5点セットを見る（{{ store.featured_product_price_jpy }}円）</a>
+        <a class="btn" href="{{ cta_url }}" target="_blank" rel="noopener noreferrer">BOOTHでPDF5点セットを見る（{{ cta_price }}円）</a>
       </div>
     </section>
     {% endif %}
@@ -1099,9 +1107,29 @@ def build_site(
     }
     default_booth_hook = "家計・サブスク棚卸し・資格勉強・引っ越し・30日習慣化のA4印刷用PDF5点セット。自宅印刷・GoodNotes対応。"
 
+    tax_slugs = {
+        "medical-deduction",
+        "side-job-tax",
+        "furusato-limit",
+        "part-time-wall",
+        "salary-take-home",
+        "retirement-tax",
+        "ideco-tax-save",
+        "bonus-take-home",
+    }
+
     total_tools = len(tool_list)
     for idx, tool in enumerate(tool_list):
         links = build_affiliate_links(tool.recommendation_query, mon.affiliate)
+        use_tax_pack = bool(mon.digital_store.tax_product_url) and tool.slug in tax_slugs
+        cta_url = mon.digital_store.tax_product_url if use_tax_pack else mon.digital_store.booth_shop_url
+        cta_title = mon.digital_store.tax_product_title if use_tax_pack else mon.digital_store.featured_product_title
+        cta_price = mon.digital_store.tax_product_price_jpy if use_tax_pack else mon.digital_store.featured_product_price_jpy
+        hook_text = (
+            "確定申告・医療費控除・副業経費・ふるさと納税・年収の壁をA4用紙1枚ずつに整理できるPDF5点セット（e-Tax入力の下書きに最適）。"
+            if use_tax_pack
+            else booth_hooks.get(tool.category, default_booth_hook)
+        )
         same_cat = [t for t in tool_list if t.slug != tool.slug and t.category == tool.category]
         other_cat = [t for t in tool_list if t.slug != tool.slug and t.category != tool.category]
         # 全ページで同じ先頭ツールばかりに偏らないようインデックスでローテーション
@@ -1146,7 +1174,10 @@ def build_site(
             tool=tool,
             links=links,
             related=related,
-            booth_hook=booth_hooks.get(tool.category, default_booth_hook),
+            booth_hook=hook_text,
+            cta_url=cta_url,
+            cta_title=cta_title,
+            cta_price=cta_price,
             base_url=base_url,
             json_ld=json.dumps(ld_obj, ensure_ascii=False),
             faq_json_ld=faq_json_ld,

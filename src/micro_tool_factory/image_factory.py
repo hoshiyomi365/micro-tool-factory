@@ -75,6 +75,45 @@ def build_booth_cover_image(output_path: Path, price_jpy: int = 300) -> Path:
     return output_path
 
 
+def build_booth_tax_cover_image(output_path: Path, price_jpy: int = 500) -> Path:
+    """BOOTH第2弾（確定申告・副業・節税パック）用の 1200x1200 カバー画像(PNG)を生成する。"""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", (1200, 1200), "#f8fafc")
+    draw = ImageDraw.Draw(img)
+
+    # 上部エメラルドグリーン帯
+    draw.rectangle([(0, 0), (1200, 340)], fill="#065f46")
+    draw.rounded_rectangle([(80, 56), (560, 124)], radius=32, fill="#10b981")
+    draw.text((112, 74), "年末調整・確定申告 完全整理 PDF", fill="#ffffff", font=_load_font(28, bold=True))
+
+    draw.text((80, 156), "確定申告＆節税ワークシート", fill="#ffffff", font=_load_font(62, bold=True))
+    draw.text((80, 240), "A4実用テンプレート 5点セット", fill="#a7f3d0", font=_load_font(52, bold=True))
+
+    items = [
+        ("01", "医療費控除 領収書まとめ＆還付チェック"),
+        ("02", "副業・フリーランス 売上＆経費仕分け台帳"),
+        ("03", "ふるさと納税 寄付履歴＆ワンストップ管理"),
+        ("04", "年末調整＆確定申告 必要書類チェック表"),
+        ("05", "年収の壁（103・106・130万）月別累計表"),
+    ]
+    y = 390
+    for num, label in items:
+        draw.rounded_rectangle([(80, y), (1120, y + 106)], radius=18, fill="#ffffff", outline="#cbd5e1", width=3)
+        draw.rounded_rectangle([(104, y + 20), (192, y + 86)], radius=12, fill="#ecfdf5")
+        draw.text((124, y + 34), num, fill="#059669", font=_load_font(34, bold=True))
+        draw.text((222, y + 34), label, fill="#0f172a", font=_load_font(35, bold=True))
+        y += 126
+
+    draw.rounded_rectangle([(80, 1040), (770, 1140)], radius=18, fill="#d1fae5")
+    draw.text((114, 1070), "e-Tax下書き / A4印刷 / GoodNotes対応", fill="#065f46", font=_load_font(30, bold=True))
+
+    draw.rounded_rectangle([(810, 1030), (1120, 1148)], radius=22, fill="#059669")
+    draw.text((858, 1062), f"5点 {price_jpy}円", fill="#ffffff", font=_load_font(46, bold=True))
+
+    img.save(output_path, format="PNG")
+    return output_path
+
+
 def build_site_ogp_image(output_path: Path, site_name: str, tool_count: int) -> Path:
     """SNSシェア用の 1200x630 OGP画像(PNG)を生成する。"""
     output_path.parent.mkdir(parents=True, exist_ok=True)

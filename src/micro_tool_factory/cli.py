@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 from micro_tool_factory.generator import build_site, load_monetization
-from micro_tool_factory.image_factory import build_booth_cover_image
-from micro_tool_factory.pdf_factory import build_booth_release_pack
+from micro_tool_factory.image_factory import build_booth_cover_image, build_booth_tax_cover_image
+from micro_tool_factory.pdf_factory import build_booth_release_pack, build_booth_tax_release_pack
 
 
 def _repo_root() -> Path:
@@ -16,7 +16,7 @@ def _repo_root() -> Path:
 
 
 def _cmd_build(args: argparse.Namespace) -> int:
-    """静的サイト（25種ミニツール）とBOOTH出品用PDFパック・サムネ画像を一括生成する。"""
+    """静的サイト（35種ミニツール）とBOOTH出品用PDFパック2種・サムネ画像を一括生成する。"""
     mon = load_monetization()
     out = Path(args.output) if args.output else (_repo_root() / "dist" / "site")
     res = build_site(output_dir=out, monetization=mon)
@@ -29,9 +29,18 @@ def _cmd_build(args: argparse.Namespace) -> int:
             pdf_dir / "booth_pack" / "booth_cover_1200x1200.png",
             price_jpy=mon.digital_store.featured_product_price_jpy,
         )
-        print(f"BOOTH出品ZIP生成完了: {zip_path} ({zip_path.stat().st_size:,} bytes)")
-        print(f"BOOTHサムネ画像生成完了: {cover_path} ({cover_path.stat().st_size:,} bytes)")
-        print(f"BOOTHコピペ原稿生成完了: {listing_path}")
+        print(f"BOOTH第1弾ZIP生成完了: {zip_path} ({zip_path.stat().st_size:,} bytes)")
+        print(f"BOOTH第1弾サムネ生成完了: {cover_path} ({cover_path.stat().st_size:,} bytes)")
+        print(f"BOOTH第1弾原稿生成完了: {listing_path}")
+
+        tax_zip, tax_listing = build_booth_tax_release_pack(output_dir=pdf_dir)
+        tax_cover = build_booth_tax_cover_image(
+            pdf_dir / "booth_pack_tax" / "booth_tax_cover_1200x1200.png",
+            price_jpy=mon.digital_store.tax_product_price_jpy,
+        )
+        print(f"BOOTH第2弾ZIP生成完了: {tax_zip} ({tax_zip.stat().st_size:,} bytes)")
+        print(f"BOOTH第2弾サムネ生成完了: {tax_cover} ({tax_cover.stat().st_size:,} bytes)")
+        print(f"BOOTH第2弾原稿生成完了: {tax_listing}")
     return 0
 
 
