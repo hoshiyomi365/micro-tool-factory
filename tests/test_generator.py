@@ -43,7 +43,21 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
         assert "shareResultX()" in html
         assert tool.calculator_id in html
         assert f"{tool.calculator_id}()" in js_text
-        assert "https://byosoku-tools.booth.pm/items/9328887" in html
+        expected_booth = (
+            "https://byosoku-tools.booth.pm/items/9345439"
+            if tool.slug in {
+                "medical-deduction",
+                "side-job-tax",
+                "furusato-limit",
+                "part-time-wall",
+                "salary-take-home",
+                "retirement-tax",
+                "ideco-tax-save",
+                "bonus-take-home",
+            }
+            else "https://byosoku-tools.booth.pm/items/9328887"
+        )
+        assert expected_booth in html
         # BOOTH CTA が楽天・Amazonリンクより上位に配置されていること
-        assert html.index("https://byosoku-tools.booth.pm/items/9328887") < html.index("楽天市場で探す")
+        assert html.index(expected_booth) < html.index("楽天市場で探す")
         assert f"/tools/{tool.slug}.html" in sitemap

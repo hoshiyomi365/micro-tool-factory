@@ -5,7 +5,7 @@
 
 - **無料Webツール集（全35種）**：`https://hoshiyomi365.github.io/micro-tool-factory/`
 - **BOOTH 第1弾 実用ワークシート5点セット（300円）**：`https://byosoku-tools.booth.pm/items/9328887`
-- **BOOTH 第2弾 確定申告・節税ワークシート5点セット（500円）**：`（出品後のURLをここに差し替え）`
+- **BOOTH 第2弾 確定申告・節税ワークシート5点セット（500円）**：`https://byosoku-tools.booth.pm/items/9345439`
 - **添付すると反応が伸びる画像**：
   - サイトOGP画像：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/site/assets/ogp.png`
   - BOOTH第1弾表紙：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/products/booth_pack/booth_cover_1200x1200.png`
