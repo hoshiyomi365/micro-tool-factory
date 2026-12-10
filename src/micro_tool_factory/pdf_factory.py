@@ -751,3 +751,90 @@ https://hoshiyomi365.github.io/micro-tool-factory/
     listing_path = pack_dir / "booth_tax_listing_copy.md"
     listing_path.write_text(listing_md, encoding="utf-8")
     return zip_path, listing_path
+
+
+def build_booth_complete_bundle_pack(output_dir: Path) -> tuple[Path, Path]:
+    """BOOTH第3弾（680円・全部入り10点セットバンドル）のZIPと出品原稿を生成する。"""
+    import zipfile
+
+    pdfs_basic = build_all_pdf_products(output_dir)
+    pdfs_tax = build_all_tax_pdf_products(output_dir / "tax_pdfs")
+    pack_dir = output_dir / "booth_pack_complete"
+    pack_dir.mkdir(parents=True, exist_ok=True)
+
+    readme_text = (
+        "【全部入り10点セット】くらし・家計・確定申告・副業・習慣化 A4実用ワークシート完全版（PDF）\n"
+        "====================================================================\n"
+        "ご購入ありがとうございます。\n"
+        "第1弾（くらし5点セット・300円）と第2弾（確定申告＆節税5点セット・500円）を\n"
+        "すべて収録したお得な全部入りコンプリートパックです。\n\n"
+        "【収録ファイル（全10点・A4縦）】\n"
+        "--- くらし・家計・習慣（5点） ---\n"
+        "1. subscription_audit_sheet_a4.pdf : サブスク棚卸し＆固定費見直しワークシート\n"
+        "2. exam_reverse_schedule_a4.pdf    : 資格試験 逆算勉強スケジュール管理シート\n"
+        "3. moving_checklist_a4.pdf         : 引っ越し手続き＆荷造り完全チェックリスト\n"
+        "4. monthly_budget_sheet_a4.pdf     : 固定費・変動費・先取り貯蓄 月次家計シート\n"
+        "5. habit_tracker_30days_a4.pdf     : 30日間 習慣化＆読書・運動トラッカー\n\n"
+        "--- 確定申告・副業・節税（5点） ---\n"
+        "6. medical_deduction_sheet_a4.pdf  : 医療費控除 領収書まとめ＆還付チェックシート\n"
+        "7. side_job_ledger_a4.pdf          : 副業・フリーランス 売上＆経費仕分け台帳\n"
+        "8. furusato_tracker_a4.pdf         : ふるさと納税 寄付履歴＆ワンストップ特例管理シート\n"
+        "9. tax_documents_checklist_a4.pdf  : 年末調整＆確定申告 必要書類完全チェックリスト\n"
+        "10. income_wall_tracker_a4.pdf     : 年収の壁（103・106・130万）月別累計管理表\n\n"
+        "【連動無料Webツール（全35種）】\n"
+        "https://hoshiyomi365.github.io/micro-tool-factory/\n\n"
+        "【利用規約】\n"
+        "・個人利用の範囲で何度でも印刷・複製してご使用いただけます。\n"
+        "・データの再配布・転売・自作発言はご遠慮ください。\n"
+    )
+
+    zip_path = pack_dir / "complete_a4_worksheets_10set.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for pdf in pdfs_basic + pdfs_tax:
+            zf.write(pdf, arcname=pdf.name)
+        zf.writestr("README.txt", readme_text)
+
+    listing_md = """# BOOTH 第3弾 出品用コピペ原稿（全部入り10点セット・680円）
+
+## 商品名（そのままコピー）
+【全部入り10点セット・120円お得】家計・固定費・確定申告・副業・習慣化 A4実用ワークシート完全版（PDF）
+
+## 推奨価格
+680 円（税込）※単体合計800円より120円お得
+
+## カテゴリ目安
+素材（その他）
+
+## タグ（コピー用）
+家計簿, 確定申告, テンプレート, PDF, ワークシート, 副業, ふるさと納税, 医療費控除, 習慣トラッカー, GoodNotes
+
+## 商品説明文（そのままコピー）
+当ショップで公開中の **第1弾「くらしの実用5点セット（300円）」** と **第2弾「確定申告＆節税5点セット（500円）」** をすべてまとめた、**全10点コンプリートパック（120円お得）** です。
+
+1年を通じた「家計管理・固定費削減・確定申告・副業経費・ふるさと納税・資格勉強・習慣化・引っ越し」まで、A4印刷＆iPad（GoodNotes等）でこれ1つで完結します。
+
+### 収録内容（全10点・A4サイズPDF）
+【家計・暮らし・習慣（5点）】
+1. サブスク棚卸し＆固定費見直しワークシート
+2. 資格試験 逆算勉強スケジュール管理シート
+3. 引っ越し手続き＆荷造り完全チェックリスト
+4. 固定費・変動費・先取り貯蓄 月次家計シート
+5. 30日間 習慣化＆読書・運動トラッカー
+
+【確定申告・副業・節税（5点）】
+6. 医療費控除 領収書まとめ＆還付チェックシート
+7. 副業・フリーランス 売上＆経費仕分け台帳
+8. ふるさと納税 寄付履歴＆ワンストップ特例管理シート
+9. 年末調整＆確定申告 必要書類完全チェックリスト
+10. 年収の壁（103万・106万・130万）月別累計管理表
+
+### 連動無料Webツール（登録不要・全35種）
+https://hoshiyomi365.github.io/micro-tool-factory/
+
+### 注意事項
+- デジタルデータ（ZIP形式・PDF10点＋README）のダウンロード販売です。
+- 個人利用の範囲で何度でも印刷してご利用いただけます。再配布・転売はご遠慮ください。
+"""
+    listing_path = pack_dir / "booth_complete_listing_copy.md"
+    listing_path.write_text(listing_md, encoding="utf-8")
+    return zip_path, listing_path

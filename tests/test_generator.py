@@ -29,6 +29,7 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
     assert (tmp_path / "assets" / "ogp.png").exists()
     assert (tmp_path / "sitemap.xml").exists()
     assert (tmp_path / "robots.txt").exists()
+    assert (tmp_path / "llms.txt").exists()
     js_text = (tmp_path / "assets" / "calculators.js").read_text(encoding="utf-8")
 
     sitemap = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
@@ -58,6 +59,7 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
             else "https://byosoku-tools.booth.pm/items/9328887"
         )
         assert expected_booth in html
+        assert "tag=mj32js1232js1-22" in html
         # BOOTH CTA が楽天・Amazonリンクより上位に配置されていること
         assert html.index(expected_booth) < html.index("楽天市場で探す")
         assert f"/tools/{tool.slug}.html" in sitemap

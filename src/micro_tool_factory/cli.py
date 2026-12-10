@@ -7,8 +7,16 @@ import sys
 from pathlib import Path
 
 from micro_tool_factory.generator import build_site, load_monetization
-from micro_tool_factory.image_factory import build_booth_cover_image, build_booth_tax_cover_image
-from micro_tool_factory.pdf_factory import build_booth_release_pack, build_booth_tax_release_pack
+from micro_tool_factory.image_factory import (
+    build_booth_complete_cover_image,
+    build_booth_cover_image,
+    build_booth_tax_cover_image,
+)
+from micro_tool_factory.pdf_factory import (
+    build_booth_complete_bundle_pack,
+    build_booth_release_pack,
+    build_booth_tax_release_pack,
+)
 
 
 def _repo_root() -> Path:
@@ -41,6 +49,15 @@ def _cmd_build(args: argparse.Namespace) -> int:
         print(f"BOOTH第2弾ZIP生成完了: {tax_zip} ({tax_zip.stat().st_size:,} bytes)")
         print(f"BOOTH第2弾サムネ生成完了: {tax_cover} ({tax_cover.stat().st_size:,} bytes)")
         print(f"BOOTH第2弾原稿生成完了: {tax_listing}")
+
+        comp_zip, comp_listing = build_booth_complete_bundle_pack(output_dir=pdf_dir)
+        comp_cover = build_booth_complete_cover_image(
+            pdf_dir / "booth_pack_complete" / "booth_complete_cover_1200x1200.png",
+            price_jpy=mon.digital_store.complete_product_price_jpy,
+        )
+        print(f"BOOTH第3弾ZIP生成完了: {comp_zip} ({comp_zip.stat().st_size:,} bytes)")
+        print(f"BOOTH第3弾サムネ生成完了: {comp_cover} ({comp_cover.stat().st_size:,} bytes)")
+        print(f"BOOTH第3弾原稿生成完了: {comp_listing}")
     return 0
 
 

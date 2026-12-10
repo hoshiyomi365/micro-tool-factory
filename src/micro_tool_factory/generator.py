@@ -75,6 +75,9 @@ class DigitalStoreConfig(BaseModel):
     tax_product_url: str = ""
     tax_product_title: str = "確定申告・医療費控除・副業経費・ふるさと納税・年収の壁 完全整理A4ワークシート5点セット（PDF）"
     tax_product_price_jpy: int = 500
+    complete_product_url: str = ""
+    complete_product_title: str = "【全部入り10点セット】家計・固定費・確定申告・副業・習慣化 A4実用ワークシート完全版（PDF）"
+    complete_product_price_jpy: int = 680
 
 
 class MonetizationConfig(BaseModel):
@@ -978,6 +981,7 @@ _TOOL_TMPL = Template(
         <div class="cta-row" style="margin-top:14px;">
           <button type="button" class="btn btn-outline" style="cursor:pointer;font-size:0.82rem;padding:7px 12px;" onclick="shareResultX()">Xで結果をシェア</button>
           <button type="button" class="btn btn-outline" style="cursor:pointer;font-size:0.82rem;padding:7px 12px;" onclick="copyResultText(this)">結果をコピー</button>
+          <button type="button" class="btn btn-outline" style="cursor:pointer;font-size:0.82rem;padding:7px 12px;" onclick="window.print()">印刷 / PDF保存</button>
         </div>
       </div>
     </main>
@@ -1223,6 +1227,34 @@ def build_site(
         f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n",
         encoding="utf-8",
     )
+
+    # AI検索エンジン向け llms.txt（GEO / LLMO対策）
+    llms_lines = [
+        f"# {mon.site.name}",
+        f"> {mon.site.tagline}",
+        "",
+        f"URL: {base_url}/",
+        "",
+        "## 無料Web計算ツール一覧（全" + str(len(tool_list)) + "種・登録不要・ブラウザ完結）",
+    ]
+    for t in tool_list:
+        llms_lines.append(f"- [{t.title}]({base_url}/tools/{t.slug}.html): {t.description}")
+    llms_lines.extend(
+        [
+            "",
+            "## 関連A4印刷用PDFワークシート（BOOTH公式ショップ）",
+            f"- {mon.digital_store.featured_product_title}（{mon.digital_store.featured_product_price_jpy}円）: {mon.digital_store.booth_shop_url}",
+        ]
+    )
+    if mon.digital_store.tax_product_url:
+        llms_lines.append(
+            f"- {mon.digital_store.tax_product_title}（{mon.digital_store.tax_product_price_jpy}円）: {mon.digital_store.tax_product_url}"
+        )
+    if mon.digital_store.complete_product_url:
+        llms_lines.append(
+            f"- {mon.digital_store.complete_product_title}（{mon.digital_store.complete_product_price_jpy}円）: {mon.digital_store.complete_product_url}"
+        )
+    (output_dir / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
 
     return BuildResult(
         output_dir=str(output_dir),

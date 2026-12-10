@@ -114,6 +114,53 @@ def build_booth_tax_cover_image(output_path: Path, price_jpy: int = 500) -> Path
     return output_path
 
 
+def build_booth_complete_cover_image(output_path: Path, price_jpy: int = 680) -> Path:
+    """BOOTH第3弾（全部入り10点セット・680円）用の 1200x1200 カバー画像(PNG)を生成する。"""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", (1200, 1200), "#0f172a")
+    draw = ImageDraw.Draw(img)
+
+    # ゴールドアクセント上部帯
+    draw.rectangle([(0, 0), (1200, 350)], fill="#1e293b")
+    draw.rectangle([(0, 0), (1200, 16)], fill="#f59e0b")
+    draw.rounded_rectangle([(80, 56), (620, 124)], radius=32, fill="#f59e0b")
+    draw.text((112, 74), "全部入りコンプリート版｜120円お得", fill="#0f172a", font=_load_font(28, bold=True))
+
+    draw.text((80, 156), "家計×確定申告×習慣化", fill="#ffffff", font=_load_font(64, bold=True))
+    draw.text((80, 240), "A4実用ワークシート 全10点セット", fill="#fde68a", font=_load_font(50, bold=True))
+
+    left_items = [
+        "01 サブスク棚卸しシート",
+        "02 資格逆算スケジュール",
+        "03 引っ越しチェック表",
+        "04 月次家計＆貯蓄シート",
+        "05 30日間 習慣トラッカー",
+    ]
+    right_items = [
+        "06 医療費控除まとめ表",
+        "07 副業 売上＆経費台帳",
+        "08 ふるさと納税管理表",
+        "09 確定申告 書類チェック",
+        "10 年収の壁 月別累計表",
+    ]
+    y = 395
+    for left, right in zip(left_items, right_items):
+        draw.rounded_rectangle([(60, y), (585, y + 98)], radius=16, fill="#1e293b", outline="#334155", width=2)
+        draw.text((84, y + 30), left, fill="#f8fafc", font=_load_font(30, bold=True))
+        draw.rounded_rectangle([(615, y), (1140, y + 98)], radius=16, fill="#1e293b", outline="#334155", width=2)
+        draw.text((639, y + 30), right, fill="#a7f3d0", font=_load_font(30, bold=True))
+        y += 118
+
+    draw.rounded_rectangle([(60, 1030), (760, 1140)], radius=18, fill="#1e293b", outline="#f59e0b", width=2)
+    draw.text((92, 1066), "自宅A4印刷 / コンビニ印刷 / GoodNotes対応", fill="#fde68a", font=_load_font(28, bold=True))
+
+    draw.rounded_rectangle([(790, 1024), (1140, 1146)], radius=22, fill="#f59e0b")
+    draw.text((826, 1058), f"10点 {price_jpy}円", fill="#0f172a", font=_load_font(46, bold=True))
+
+    img.save(output_path, format="PNG")
+    return output_path
+
+
 def build_site_ogp_image(output_path: Path, site_name: str, tool_count: int) -> Path:
     """SNSシェア用の 1200x630 OGP画像(PNG)を生成する。"""
     output_path.parent.mkdir(parents=True, exist_ok=True)
