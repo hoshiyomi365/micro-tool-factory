@@ -450,3 +450,183 @@ tools:
       - q: "1回で吸収できる量に上限はありますか？"
         a: "1食20〜30gずつ、朝・昼・晩＋間食に分けて摂ると効率よく活用されやすいとされています。"
 
+  - slug: salary-take-home
+    title: "年収→手取り額（月収・年間）秒速計算機"
+    category: "家計・資産"
+    description: "額面年収と賞与月数から、社会保険料・所得税・住民税を差し引いた手取り年収と毎月の手取り月収を即座に試算します。"
+    keywords: ["年収 手取り", "手取り計算", "給与シミュレーション", "月収 手取り"]
+    calculator_id: "salary_take_home"
+    inputs:
+      - { id: "annual_income", label: "額面年収", unit: "万円", default: 450, min: 100, step: 10 }
+      - { id: "bonus_months", label: "年間賞与（ボーナス）の目安月数", unit: "ヶ月分", default: 2.0, min: 0, step: 0.5 }
+      - { id: "age_40_plus", label: "40歳以上（介護保険あり: 0=なし / 1=あり）", unit: "", default: 0, min: 0, step: 1 }
+    recommendation_label: "手取りを増やす節税・家計管理の定番書を見る"
+    recommendation_query: "会社員 節税 手取り 増やす 本"
+    faq:
+      - q: "手取りは額面の何割くらいになりますか？"
+        a: "年収300万〜600万円帯ではおおよそ76〜80%が目安ですが、年収が上がるほど所得税率が上がるため割合は下がります。"
+      - q: "40歳以上になると手取りが減るのはなぜですか？"
+        a: "40歳から介護保険料（給与の約0.8%前後・労使折半）の天引きが始まるためです。"
+
+  - slug: medical-deduction
+    title: "医療費控除 還付金めやす計算機（確定申告）"
+    category: "家計・資産"
+    description: "年間にかかった医療費と保険金補てん額から、確定申告で戻ってくる所得税・住民税の軽減目安を10秒で計算します。"
+    keywords: ["医療費控除", "還付金 計算", "確定申告", "10万円 医療費"]
+    calculator_id: "medical_deduction"
+    inputs:
+      - { id: "medical_paid", label: "1年間に支払った医療費合計", unit: "円", default: 180000, min: 0, step: 5000 }
+      - { id: "insurance_received", label: "生命保険・高額療養費等の補てん額", unit: "円", default: 0, min: 0, step: 5000 }
+      - { id: "taxable_income", label: "課税所得の目安（年収500万なら約250万）", unit: "万円", default: 250, min: 50, step: 50 }
+    recommendation_label: "確定申告・医療費控除の領収書整理ファイルを見る"
+    recommendation_query: "領収書 ファイル 確定申告 整理"
+    faq:
+      - q: "医療費が10万円未満でも控除できますか？"
+        a: "総所得金額等が200万円未満の場合は「総所得の5%」を超えた分が対象になります。また対象市販薬ならセルフメディケーション税制も選べます。"
+      - q: "家族の医療費も合算できますか？"
+        a: "生計を一にする配偶者や親族の医療費は合算でき、世帯で最も所得が高い人が申告すると還付額が大きくなります。"
+
+  - slug: part-time-wall
+    title: "パート年収の壁（103万・106万・130万）月間シフト計算機"
+    category: "家計・資産"
+    description: "時給と希望する年収の壁から、超えないための月間・週間の上限労働時間と月収目安を逆算します。"
+    keywords: ["年収の壁", "103万円の壁", "130万円の壁", "パート シフト計算"]
+    calculator_id: "part_time_wall"
+    inputs:
+      - { id: "hourly_wage", label: "現在の時給", unit: "円", default: 1200, min: 800, step: 10 }
+      - { id: "target_wall", label: "意識する年収上限（103 / 106 / 130など）", unit: "万円", default: 103, min: 50, step: 1 }
+      - { id: "weeks_per_month", label: "月の稼働週数目安", unit: "週", default: 4.3, min: 1, step: 0.1 }
+    recommendation_label: "シフト管理・家計簿に使いやすい手帳や電卓を見る"
+    recommendation_query: "シフト管理 家計簿 手帳"
+    faq:
+      - q: "交通費は103万円の壁に含まれますか？"
+        a: "非課税限度内の通勤手当は所得税上の103万円には含まれませんが、社会保険の130万円の壁には含まれるケースが多い点に注意が必要です。"
+      - q: "106万円の壁の対象条件は？"
+        a: "従業員数51人以上の企業で、週20時間以上・月額賃金8.8万円以上（年収約106万円）などの要件を満たすと社会保険加入対象となります。"
+
+  - slug: retirement-tax
+    title: "退職金 手取り＆退職所得控除シミュレーター"
+    category: "家計・資産"
+    description: "退職金額と勤続年数から、退職所得控除・課税退職所得・所得税・住民税を差し引いた手取り額を試算します。"
+    keywords: ["退職金 手取り", "退職所得控除", "退職金 税金", "勤続年数"]
+    calculator_id: "retirement_tax"
+    inputs:
+      - { id: "retirement_pay", label: "退職金（額面）", unit: "万円", default: 1200, min: 50, step: 50 }
+      - { id: "service_years", label: "勤続年数（端数切り上げ）", unit: "年", default: 20, min: 1, step: 1 }
+    recommendation_label: "退職金の運用・老後資金の設計本をチェック"
+    recommendation_query: "退職金 運用 老後資金 本"
+    faq:
+      - q: "退職所得控除はどのように計算されますか？"
+        a: "勤続20年以下は「40万円×勤続年数（最低80万円）」、20年超は「800万円＋70万円×（勤続年数−20年）」が非課税枠になります。"
+      - q: "退職所得の受給に関する申告書を出さないとどうなりますか？"
+        a: "未提出だと一律20.42%が源泉徴収されてしまうため、必ず退職前に会社へ提出することをおすすめします。"
+
+  - slug: unemployment-benefit
+    title: "失業保険（雇用保険）受給額・総額めやす計算機"
+    category: "家計・資産"
+    description: "退職前6ヶ月の月収目安と給付日数から、基本手当日額・月額目安・受給総額をシミュレーションします。"
+    keywords: ["失業保険 計算", "雇用保険 基本手当", "失業手当 いくら", "退職 準備"]
+    calculator_id: "unemployment_benefit"
+    inputs:
+      - { id: "monthly_salary", label: "退職前6ヶ月の平均月収（賞与除く額面）", unit: "万円", default: 28, min: 10, step: 1 }
+      - { id: "benefit_days", label: "所定給付日数（自己都合90〜150日等）", unit: "日", default: 90, min: 90, step: 30 }
+    recommendation_label: "退職・転職手続きの完全ガイド本を探す"
+    recommendation_query: "退職 手続き 失業保険 転職 ガイド 本"
+    faq:
+      - q: "失業保険に税金はかかりますか？"
+        a: "雇用保険の基本手当（失業手当）は非課税のため、所得税や住民税はかかりません。"
+      - q: "自己都合退職の給付制限はどれくらいですか？"
+        a: "制度改正により原則1ヶ月（過去5年間に複数回など一部例外あり）の給付制限後に支給対象となります。"
+
+  - slug: education-fund
+    title: "大学・教育費 必要額＆毎月積立シミュレーター"
+    category: "家計・資産"
+    description: "子どもの現在年齢と目標教育資金から、18歳までに必要な毎月の積立額（児童手当活用後の実質負担）を計算します。"
+    keywords: ["教育費 積立", "大学費用 シミュレーション", "学資保険 計算", "児童手当"]
+    calculator_id: "education_fund"
+    inputs:
+      - { id: "child_age", label: "お子さまの現在の年齢", unit: "歳", default: 3, min: 0, step: 1 }
+      - { id: "target_fund", label: "18歳時点の目標額（国公立目安500万〜）", unit: "万円", default: 500, min: 100, step: 50 }
+      - { id: "current_save", label: "現在の教育資金貯蓄", unit: "万円", default: 50, min: 0, step: 10 }
+    recommendation_label: "子育て世帯の家計管理・教育費準備の本を見る"
+    recommendation_query: "教育費 貯め方 子育て 家計 本"
+    faq:
+      - q: "大学4年間でいくらかかるのが目安ですか？"
+        a: "自宅通学の場合、国公立大学で約250〜300万円、私立文系で約400〜450万円、私立理系で約550万円前後が学費の目安です。"
+      - q: "児童手当を全額貯めるとどれくらいになりますか？"
+        a: "0歳から高校卒業まで全額を貯蓄に回すと、第1子・第2子でも約230万円前後の原資になります。"
+
+  - slug: side-job-tax
+    title: "副業20万円ルール・確定申告の税額めやす計算機"
+    category: "学習・仕事"
+    description: "副業の年間売上と経費から「副業所得」を算出し、確定申告の要否目安と追加でかかる所得税・住民税を試算します。"
+    keywords: ["副業 20万円", "副業 税金 計算", "確定申告 副業", "住民税 副業"]
+    calculator_id: "side_job_tax"
+    inputs:
+      - { id: "revenue", label: "副業の年間売上合計", unit: "円", default: 400000, min: 0, step: 10000 }
+      - { id: "expenses", label: "副業にかかった年間経費（PC・通信費等）", unit: "円", default: 120000, min: 0, step: 10000 }
+      - { id: "marginal_tax_rate", label: "本業の所得税率目安（10〜20%）", unit: "%", default: 10, min: 5, step: 5 }
+    recommendation_label: "副業の確定申告・経費計上がわかる入門書を見る"
+    recommendation_query: "副業 確定申告 経費 入門 本"
+    faq:
+      - q: "副業20万円以下なら本当に何も申告しなくてよいですか？"
+        a: "所得税の確定申告は不要でも、住民税の申告は原則必要です。またふるさと納税で確定申告をする場合は20万円以下でも合算が必要です。"
+      - q: "売上ではなく所得が20万円ですか？"
+        a: "はい、売上から必要経費を差し引いた「所得（利益）」が年間20万円を超えるかが基準になります。"
+
+  - slug: net-profit-margin
+    title: "メルカリ・フリマ・物販 利益率＆手残り計算機"
+    category: "学習・仕事"
+    description: "販売価格・仕入原価・プラットフォーム手数料・送料から、1品あたりの純利益・利益率・損益分岐価格を計算します。"
+    keywords: ["メルカリ 利益計算", "利益率 計算", "フリマ 手数料", "せどり 計算"]
+    calculator_id: "net_profit_margin"
+    inputs:
+      - { id: "sell_price", label: "販売価格", unit: "円", default: 3500, min: 300, step: 100 }
+      - { id: "cost_price", label: "仕入原価（不用品なら0円）", unit: "円", default: 1200, min: 0, step: 100 }
+      - { id: "fee_rate", label: "販売手数料率（メルカリ10%等）", unit: "%", default: 10, min: 0, step: 0.5 }
+      - { id: "shipping", label: "送料＋梱包資材費", unit: "円", default: 250, min: 0, step: 10 }
+    recommendation_label: "フリマ発送に便利な梱包資材・宅配ビニール袋を見る"
+    recommendation_query: "メルカリ 梱包資材 宅配ビニール袋 厚さ測定定規"
+    faq:
+      - q: "値下げ交渉を受けたときの最低ラインはどう決めればいいですか？"
+        a: "本ツールに表示される「赤字にならない最低販売価格（損益分岐点）」を把握しておくと、損をせず即答できます。"
+      - q: "利益率は何%以上を目安にすべきですか？"
+        a: "物販・せどりでは仕入れリスクを考慮し、手残り利益率20〜30%以上を目安にするケースが一般的です。"
+
+  - slug: rent-ratio
+    title: "手取りに対する適正家賃＆引っ越し初期費用シミュレーター"
+    category: "節約・生活"
+    description: "手取り月収から無理のない家賃目安（25%・30%）と、敷金・礼金・仲介手数料を含めた引っ越し初期費用の総額を試算します。"
+    keywords: ["適正家賃 計算", "引っ越し 初期費用", "手取り 家賃", "一人暮らし 予算"]
+    calculator_id: "rent_ratio"
+    inputs:
+      - { id: "take_home", label: "毎月の手取り収入", unit: "万円", default: 24, min: 8, step: 1 }
+      - { id: "target_rent", label: "検討中の家賃（管理費込み）", unit: "万円", default: 7.0, min: 2, step: 0.5 }
+      - { id: "initial_months", label: "初期費用倍率（目安4.5〜5.5ヶ月分）", unit: "ヶ月分", default: 5.0, min: 2, step: 0.5 }
+    recommendation_label: "新生活・一人暮らしの必需品まとめセットを見る"
+    recommendation_query: "一人暮らし 新生活 引っ越し 便利グッズ"
+    faq:
+      - q: "家賃は手取りの何割以内が安全ですか？"
+        a: "貯蓄を無理なく続けたい場合は手取りの25%以内、都市部で利便性を優先する場合でも30%以内が目安とされます。"
+      - q: "初期費用以外に用意しておくべきお金は？"
+        a: "引っ越し業者代（3〜8万円前後）や家電・カーテン購入費として、初期費用とは別に10〜20万円ほどの余裕があると安心です。"
+
+  - slug: sleep-cycle-calc
+    title: "すっきり起きられる睡眠時間・起床サイクル計算機"
+    category: "健康・フィットネス"
+    description: "起床したい時刻と寝つきにかかる時間から、90分睡眠サイクル（レム・ノンレム周期）に合わせた理想の就寝時刻を逆算します。"
+    keywords: ["睡眠時間 計算", "90分サイクル", "起床時間 逆算", "快眠"]
+    calculator_id: "sleep_cycle_calc"
+    inputs:
+      - { id: "wake_hour", label: "起きたい時刻（時：0〜23）", unit: "時", default: 6, min: 0, step: 1 }
+      - { id: "wake_min", label: "起きたい時刻（分：0〜59）", unit: "分", default: 30, min: 0, step: 5 }
+      - { id: "fall_asleep_min", label: "布団に入って寝つくまでの時間", unit: "分", default: 15, min: 0, step: 5 }
+    recommendation_label: "睡眠の質を高めるアイマスク・快眠グッズを見る"
+    recommendation_query: "睡眠 質 快眠 アイマスク 枕"
+    faq:
+      - q: "90分サイクルで本当に起きやすくなりますか？"
+        a: "睡眠周期には個人差（80〜110分）がありますが、浅い睡眠のタイミングに近い6時間・7時間半を目安に調整すると目覚めが軽くなる人が多いです。"
+      - q: "成人の理想的な睡眠時間は？"
+        a: "厚生労働省の睡眠ガイドでは、成人で6時間以上（目安7時間前後）の睡眠確保が推奨されています。"
+
+

@@ -608,19 +608,229 @@ const CALCULATORS = {
         ['プロテイン（1杯20g）換算', (g / 20).toFixed(1) + ' 杯分']
       ]
     };
+  },
+  salary_take_home() {
+    const gross = getVal('annual_income') * 10000;
+    const bonusMonths = Math.max(0, getVal('bonus_months'));
+    const care = getVal('age_40_plus') >= 1 ? 0.008 : 0;
+    const socialRate = Math.min(0.165, 0.146 + care);
+    const social = gross * socialRate;
+    const empDed = Math.min(1950000, Math.max(550000, gross * 0.2 + 440000));
+    const taxable = Math.max(0, gross - social - empDed - 480000);
+    const incRate = taxable <= 1950000 ? 0.05 : taxable <= 3300000 ? 0.10 : taxable <= 6950000 ? 0.20 : 0.23;
+    const incTax = taxable * incRate * 1.021;
+    const resTax = taxable * 0.10;
+    const net = Math.max(0, gross - social - incTax - resTax);
+    const divMonths = 12 + bonusMonths;
+    const netMonthly = divMonths > 0 ? net / divMonths : net / 12;
+    return {
+      mainLabel: '手取り年収めやす',
+      mainValue: fmtJPY(net),
+      subs: [
+        ['手取り月収目安（賞与別）', fmtJPY(netMonthly)],
+        ['社会保険料＋税金（年間）', fmtJPY(social + incTax + resTax)],
+        ['手取り率', (gross > 0 ? ((net / gross) * 100).toFixed(1) : '0.0') + ' %']
+      ]
+    };
+  },
+  medical_deduction() {
+    const paid = getVal('medical_paid');
+    const ins = getVal('insurance_received');
+    const taxable = getVal('taxable_income') * 10000;
+    const netMedical = Math.max(0, paid - ins);
+    const threshold = Math.min(100000, taxable * 0.05);
+    const ded = Math.min(2000000, Math.max(0, netMedical - threshold));
+    const incRate = taxable <= 1950000 ? 0.05 : taxable <= 3300000 ? 0.10 : taxable <= 6950000 ? 0.20 : 0.23;
+    const incomeRefund = ded * incRate * 1.021;
+    const residentSave = ded * 0.10;
+    return {
+      mainLabel: '所得税還付＋住民税軽減の合計めやす',
+      mainValue: fmtJPY(incomeRefund + residentSave),
+      subs: [
+        ['医療費控除の対象額', fmtJPY(ded)],
+        ['所得税の還付目安', fmtJPY(incomeRefund)],
+        ['翌年度の住民税軽減目安', fmtJPY(residentSave)]
+      ]
+    };
+  },
+  part_time_wall() {
+    const wage = Math.max(1, getVal('hourly_wage'));
+    const wall = getVal('target_wall') * 10000;
+    const weeks = Math.max(1, getVal('weeks_per_month'));
+    const maxMonthly = wall / 12;
+    const hoursMonth = maxMonthly / wage;
+    const hoursWeek = hoursMonth / weeks;
+    return {
+      mainLabel: '壁を超えない1ヶ月の労働時間上限',
+      mainValue: hoursMonth.toFixed(1) + ' 時間 / 月',
+      subs: [
+        ['1週間あたりの上限目安', hoursWeek.toFixed(1) + ' 時間 / 週'],
+        ['毎月の収入上限目安', fmtJPY(maxMonthly)],
+        ['年間上限時間（12ヶ月）', Math.floor(wall / wage).toLocaleString('ja-JP') + ' 時間']
+      ]
+    };
+  },
+  retirement_tax() {
+    const pay = getVal('retirement_pay') * 10000;
+    const years = Math.max(1, Math.round(getVal('service_years')));
+    const ded = years <= 20 ? Math.max(800000, years * 400000) : 8000000 + (years - 20) * 700000;
+    const taxable = Math.max(0, (pay - ded) * 0.5);
+    const incRate = taxable <= 1950000 ? 0.05 : taxable <= 3300000 ? 0.10 : taxable <= 6950000 ? 0.20 : 0.23;
+    const incTax = taxable * incRate * 1.021;
+    const resTax = taxable * 0.10;
+    const net = Math.max(0, pay - incTax - resTax);
+    return {
+      mainLabel: '退職金の手取りめやす',
+      mainValue: fmtJPY(net),
+      subs: [
+        ['退職所得控除（非課税枠）', fmtJPY(ded)],
+        ['課税退職所得（1/2後）', fmtJPY(taxable)],
+        ['所得税＋住民税 合計', fmtJPY(incTax + resTax)]
+      ]
+    };
+  },
+  unemployment_benefit() {
+    const monthly = getVal('monthly_salary') * 10000;
+    const days = Math.max(1, Math.round(getVal('benefit_days')));
+    const dailyWage = (monthly * 6) / 180;
+    const rate = dailyWage < 5110 ? 0.80 : dailyWage < 12580 ? 0.65 : 0.50;
+    const dailyBenefit = Math.min(8635, Math.max(2295, dailyWage * rate));
+    const total = dailyBenefit * days;
+    return {
+      mainLabel: '失業保険 受給総額めやす（非課税）',
+      mainValue: fmtJPY(total),
+      subs: [
+        ['基本手当日額めやす', fmtJPY(dailyBenefit)],
+        ['28日（約1ヶ月）あたりの受給額', fmtJPY(dailyBenefit * 28)],
+        ['所定給付日数', days + ' 日分']
+      ]
+    };
+  },
+  education_fund() {
+    const age = Math.min(17, Math.max(0, Math.round(getVal('child_age'))));
+    const target = getVal('target_fund') * 10000;
+    const current = getVal('current_save') * 10000;
+    const remYears = Math.max(1, 18 - age);
+    const remMonths = remYears * 12;
+    const gap = Math.max(0, target - current);
+    const monthlyReq = gap / remMonths;
+    const childAllowanceMonth = age < 3 ? 15000 : 10000;
+    const netOutOfPocket = Math.max(0, monthlyReq - childAllowanceMonth);
+    return {
+      mainLabel: '18歳までに必要な毎月積立額',
+      mainValue: fmtJPY(monthlyReq) + ' / 月',
+      subs: [
+        ['残り積立期間', remYears + ' 年（' + remMonths + ' ヶ月）'],
+        ['あと必要な総額', fmtJPY(gap)],
+        ['児童手当充当後の実質手出し', fmtJPY(netOutOfPocket) + ' / 月']
+      ]
+    };
+  },
+  side_job_tax() {
+    const rev = getVal('revenue');
+    const exp = getVal('expenses');
+    const rate = getVal('marginal_tax_rate') / 100;
+    const profit = Math.max(0, rev - exp);
+    const needFile = profit > 200000 ? '確定申告が必要（20万円超）' : '所得税の確定申告は原則不要（住民税は要申告）';
+    const incTax = profit * rate * 1.021;
+    const resTax = profit * 0.10;
+    return {
+      mainLabel: '副業所得（売上−経費）',
+      mainValue: fmtJPY(profit),
+      subs: [
+        ['申告の目安判定', needFile],
+        ['追加の所得税＋住民税めやす', fmtJPY(incTax + resTax)],
+        ['税引き後の副業手残り', fmtJPY(Math.max(0, profit - incTax - resTax))]
+      ]
+    };
+  },
+  net_profit_margin() {
+    const sell = getVal('sell_price');
+    const cost = getVal('cost_price');
+    const feeRate = getVal('fee_rate') / 100;
+    const ship = getVal('shipping');
+    const fee = Math.floor(sell * feeRate);
+    const profit = sell - cost - fee - ship;
+    const margin = sell > 0 ? (profit / sell) * 100 : 0;
+    const breakEven = feeRate < 1 ? Math.ceil((cost + ship) / (1 - feeRate)) : 0;
+    return {
+      mainLabel: '1品あたりの純利益（手残り）',
+      mainValue: fmtJPY(profit),
+      subs: [
+        ['利益率', margin.toFixed(1) + ' %'],
+        ['販売手数料', fmtJPY(fee)],
+        ['赤字にならない最低販売価格', fmtJPY(breakEven)]
+      ]
+    };
+  },
+  rent_ratio() {
+    const takeHome = getVal('take_home') * 10000;
+    const rent = getVal('target_rent') * 10000;
+    const mult = getVal('initial_months');
+    const ratio = takeHome > 0 ? (rent / takeHome) * 100 : 0;
+    const judge = ratio <= 25 ? 'ゆとりあり（貯蓄しやすい）' : ratio <= 30 ? '標準ライン' : 'やや高め（固定費注意）';
+    return {
+      mainLabel: '検討家賃の手取り比率（' + judge + '）',
+      mainValue: ratio.toFixed(1) + ' %',
+      subs: [
+        ['理想の安全家賃（手取り25%）', fmtJPY(takeHome * 0.25)],
+        ['上限めやす家賃（手取り30%）', fmtJPY(takeHome * 0.30)],
+        ['引っ越し初期費用めやす', fmtJPY(rent * mult)]
+      ]
+    };
+  },
+  sleep_cycle_calc() {
+    const wakeTotal = ((Math.round(getVal('wake_hour')) % 24) + 24) % 24 * 60 + ((Math.round(getVal('wake_min')) % 60) + 60) % 60;
+    const fall = Math.max(0, Math.round(getVal('fall_asleep_min')));
+    function fmtTime(mins) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    }
+    const bed5 = fmtTime(wakeTotal - 450 - fall);
+    const bed4 = fmtTime(wakeTotal - 360 - fall);
+    const bed6 = fmtTime(wakeTotal - 540 - fall);
+    return {
+      mainLabel: 'おすすめの就寝時刻（7.5時間・5サイクル）',
+      mainValue: bed5,
+      subs: [
+        ['短めスッキリ（6時間・4サイクル）', bed4],
+        ['たっぷり休息（9時間・6サイクル）', bed6],
+        ['入眠時間込みの布団入り目安', '起床 ' + fmtTime(wakeTotal) + ' に向けて ' + bed5]
+      ]
+    };
   }
 };
+
+let LAST_RESULT = { title: '', label: '', value: '' };
 
 function runCalc(calcId) {
   const fn = CALCULATORS[calcId];
   if (!fn) return;
   const out = fn();
+  LAST_RESULT = { title: document.title.split(' | ')[0], label: out.mainLabel, value: out.mainValue };
   document.getElementById('res-label').textContent = out.mainLabel;
   document.getElementById('res-value').textContent = out.mainValue;
   const subEl = document.getElementById('res-subs');
   subEl.innerHTML = out.subs
     .map(([k, v]) => `<div><span style="color:#475569">${k}:</span> <strong>${v}</strong></div>`)
     .join('');
+}
+
+function shareResultX() {
+  const text = `${LAST_RESULT.title}で試算しました！\n${LAST_RESULT.label}：${LAST_RESULT.value}\n\n登録不要・無料の計算ツールはこちら👇`;
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function copyResultText(btn) {
+  const text = `${LAST_RESULT.title}｜${LAST_RESULT.label}：${LAST_RESULT.value} (${window.location.href})`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'コピーしました！';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    });
+  }
 }
 """
 
@@ -632,6 +842,7 @@ _INDEX_TMPL = Template(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ site.name }} | 無料・登録不要の実用計算ツール</title>
   <meta name="description" content="{{ site.tagline }}" />
+  <link rel="canonical" href="{{ base_url }}/" />
   {% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}" />{% endif %}
   <meta property="og:title" content="{{ site.name }}" />
   <meta property="og:description" content="{{ site.tagline }}" />
@@ -710,6 +921,7 @@ _TOOL_TMPL = Template(
   <title>{{ tool.title }} | {{ site.name }}</title>
   <meta name="description" content="{{ tool.description }}" />
   <meta name="keywords" content="{{ tool.keywords | join(', ') }}" />
+  <link rel="canonical" href="{{ base_url }}/tools/{{ tool.slug }}.html" />
   <meta property="og:title" content="{{ tool.title }} | {{ site.name }}" />
   <meta property="og:description" content="{{ tool.description }}" />
   <meta property="og:type" content="article" />
@@ -717,6 +929,7 @@ _TOOL_TMPL = Template(
   <meta name="twitter:card" content="summary_large_image" />
   {% if affiliate.adsense_client_id %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ affiliate.adsense_client_id }}" crossorigin="anonymous"></script>{% endif %}
   <script type="application/ld+json">{{ json_ld }}</script>
+  {% if faq_json_ld %}<script type="application/ld+json">{{ faq_json_ld }}</script>{% endif %}
   <style>{{ css }}</style>
 </head>
 <body>
@@ -745,28 +958,32 @@ _TOOL_TMPL = Template(
         <div id="res-label" style="font-size:0.9rem;font-weight:600;">計算結果</div>
         <div id="res-value" class="result-main">-</div>
         <div id="res-subs" class="result-sub"></div>
+        <div class="cta-row" style="margin-top:14px;">
+          <button type="button" class="btn btn-outline" style="cursor:pointer;font-size:0.82rem;padding:7px 12px;" onclick="shareResultX()">Xで結果をシェア</button>
+          <button type="button" class="btn btn-outline" style="cursor:pointer;font-size:0.82rem;padding:7px 12px;" onclick="copyResultText(this)">結果をコピー</button>
+        </div>
       </div>
     </main>
+
+    {% if store.booth_shop_url %}
+    <section class="card" style="border:2px solid #2563eb;background:#f8fbff;">
+      <span class="badge" style="background:#2563eb;color:#fff;">次のステップ｜A4印刷・GoodNotes対応</span>
+      <h2 style="font-size:1.08rem;margin:0 0 6px;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</h2>
+      <p style="font-size:0.9rem;color:#334155;margin:0;">{{ booth_hook }}</p>
+      <div class="cta-row">
+        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHでPDF5点セットを見る（{{ store.featured_product_price_jpy }}円）</a>
+      </div>
+    </section>
+    {% endif %}
 
     <section class="card">
       <h2 style="font-size:1.05rem;margin:0 0 6px;">関連アイテム・おすすめ書籍</h2>
       <p style="font-size:0.9rem;color:#475569;margin:0;">{{ tool.recommendation_label }}</p>
       <div class="cta-row">
-        <a class="btn" href="{{ links.rakuten }}" target="_blank" rel="noopener noreferrer sponsored">楽天市場で探す</a>
+        <a class="btn btn-outline" href="{{ links.rakuten }}" target="_blank" rel="noopener noreferrer sponsored">楽天市場で探す</a>
         <a class="btn btn-outline" href="{{ links.amazon }}" target="_blank" rel="noopener noreferrer sponsored">Amazonで探す</a>
       </div>
     </section>
-
-    {% if store.booth_shop_url %}
-    <section class="card" style="border-color:#bfdbfe;background:#f8fbff;">
-      <span class="badge">印刷・手書き管理におすすめ</span>
-      <h2 style="font-size:1.05rem;margin:0 0 6px;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</h2>
-      <p style="font-size:0.88rem;color:#475569;margin:0;">家計・サブスク棚卸し・資格勉強・引っ越し・30日習慣化のA4印刷用PDF5点セット。GoodNotes対応。</p>
-      <div class="cta-row">
-        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">BOOTHで詳細を見る（300円）</a>
-      </div>
-    </section>
-    {% endif %}
 
     <section class="card">
       <h2 style="font-size:1.05rem;margin:0 0 4px;">よくある質問（FAQ）</h2>
@@ -873,20 +1090,55 @@ def build_site(
     (output_dir / "privacy.html").write_text(privacy_html, encoding="utf-8")
 
     # 各ツールページ生成
-    sitemap_urls = [f"{base_url}/index.html", f"{base_url}/privacy.html"]
+    sitemap_urls = [f"{base_url}/", f"{base_url}/privacy.html"]
+    booth_hooks = {
+        "家計・資産": "計算結果をそのまま家計に定着させたい方へ。月次家計シート＋サブスク棚卸しシートを含むA4印刷用PDF5点セット（一度買えば何度でも印刷OK）。",
+        "節約・生活": "固定費見直しや引っ越し準備を漏れなく整理。サブスク棚卸しシート＆引っ越し手続きチェックリスト入りのA4印刷用PDF5点セット。",
+        "学習・仕事": "資格試験や副業計画を毎日続ける仕組みづくりに。逆算勉強スケジュール表＋30日習慣トラッカー入りのA4印刷用PDF5点セット。",
+        "健康・フィットネス": "ダイエット・筋トレ・睡眠習慣を30日間見える化。30日習慣化トラッカー＋月次家計シート入りのA4印刷用PDF5点セット。",
+    }
+    default_booth_hook = "家計・サブスク棚卸し・資格勉強・引っ越し・30日習慣化のA4印刷用PDF5点セット。自宅印刷・GoodNotes対応。"
 
-    for tool in tool_list:
+    total_tools = len(tool_list)
+    for idx, tool in enumerate(tool_list):
         links = build_affiliate_links(tool.recommendation_query, mon.affiliate)
-        related = [t for t in tool_list if t.slug != tool.slug][:4]
+        same_cat = [t for t in tool_list if t.slug != tool.slug and t.category == tool.category]
+        other_cat = [t for t in tool_list if t.slug != tool.slug and t.category != tool.category]
+        # 全ページで同じ先頭ツールばかりに偏らないようインデックスでローテーション
+        if same_cat:
+            shift = idx % len(same_cat)
+            same_cat = same_cat[shift:] + same_cat[:shift]
+        if other_cat:
+            shift_o = idx % len(other_cat)
+            other_cat = other_cat[shift_o:] + other_cat[:shift_o]
+        related = (same_cat[:4] + other_cat[:2])[:6]
+
         ld_obj = {
             "@context": "https://schema.org",
             "@type": "WebApplication",
             "name": tool.title,
             "description": tool.description,
+            "url": f"{base_url}/tools/{tool.slug}.html",
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "All",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
         }
+        faq_json_ld = ""
+        if tool.faq:
+            faq_obj = {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": item.q,
+                        "acceptedAnswer": {"@type": "Answer", "text": item.a},
+                    }
+                    for item in tool.faq
+                ],
+            }
+            faq_json_ld = json.dumps(faq_obj, ensure_ascii=False)
+
         html = _TOOL_TMPL.render(
             site=mon.site,
             affiliate=mon.affiliate,
@@ -894,8 +1146,10 @@ def build_site(
             tool=tool,
             links=links,
             related=related,
+            booth_hook=booth_hooks.get(tool.category, default_booth_hook),
             base_url=base_url,
             json_ld=json.dumps(ld_obj, ensure_ascii=False),
+            faq_json_ld=faq_json_ld,
             css=_COMMON_CSS,
             year=now.year,
         )

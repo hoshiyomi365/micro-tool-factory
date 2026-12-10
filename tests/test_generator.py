@@ -5,24 +5,25 @@ from pathlib import Path
 from micro_tool_factory.generator import build_site, load_monetization, load_tools
 
 
-def test_load_25_tools_from_yaml() -> None:
-    """config/tools.yaml から25種のツール定義が重複なく読み込まれる。"""
+def test_load_35_tools_from_yaml() -> None:
+    """config/tools.yaml から35種のツール定義が重複なく読み込まれる。"""
     tools = load_tools()
-    assert len(tools) == 25
+    assert len(tools) == 35
     slugs = [t.slug for t in tools]
-    assert len(set(slugs)) == 25
+    assert len(set(slugs)) == 35
     assert "nisa-compound" in slugs
-    assert "bmi-ideal-weight" in slugs
-    assert "protein-intake-calc" in slugs
+    assert "salary-take-home" in slugs
+    assert "medical-deduction" in slugs
+    assert "sleep-cycle-calc" in slugs
 
 
 def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Path) -> None:
-    """ビルドでトップ・25ツールHTML・sitemap.xml・robots.txt・JSON-LDがすべて生成される。"""
+    """ビルドでトップ・35ツールHTML・sitemap.xml・robots.txt・JSON-LDがすべて生成される。"""
     tools = load_tools()
     monetization = load_monetization()
     result = build_site(output_dir=tmp_path, tools=tools, monetization=monetization)
 
-    assert result.pages_generated == 27  # index + privacy + 25 tools
+    assert result.pages_generated == 37  # index + privacy + 35 tools
     assert (tmp_path / "index.html").exists()
     assert (tmp_path / "privacy.html").exists()
     assert (tmp_path / "assets" / "ogp.png").exists()
@@ -37,7 +38,12 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
         html = page.read_text(encoding="utf-8")
         assert tool.title in html
         assert "application/ld+json" in html
+        assert "FAQPage" in html
+        assert 'rel="canonical"' in html
+        assert "shareResultX()" in html
         assert tool.calculator_id in html
         assert f"{tool.calculator_id}()" in js_text
         assert "https://byosoku-tools.booth.pm/items/9328887" in html
+        # BOOTH CTA が楽天・Amazonリンクより上位に配置されていること
+        assert html.index("https://byosoku-tools.booth.pm/items/9328887") < html.index("楽天市場で探す")
         assert f"/tools/{tool.slug}.html" in sitemap
