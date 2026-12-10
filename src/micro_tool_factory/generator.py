@@ -865,7 +865,7 @@ _INDEX_TMPL = Template(
     </header>
 
     <div class="card" style="padding:14px 16px;">
-      <input id="tool-search" type="search" placeholder="キーワードで絞り込み（例：NISA、電気代、BMI、コーヒー…）" oninput="filterTools()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;" />
+      <input id="tool-search" type="search" placeholder="キーワードで絞り込み（例：年収、医療費控除、ふるさと納税、NISA、電気代…）" oninput="filterTools()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;" />
       <div class="cta-row" style="margin-top:10px;">
         <button type="button" class="btn" onclick="setCat('')">すべて ({{ tools | length }})</button>
         {% for cat in categories %}
@@ -873,6 +873,15 @@ _INDEX_TMPL = Template(
         {% endfor %}
       </div>
     </div>
+
+    <section class="card" style="border-color:#bfdbfe;background:#f8fbff;padding:16px 18px;">
+      <span class="badge" style="background:#2563eb;color:#fff;">いまよく使われている注目ツール</span>
+      <div class="cta-row" style="margin-top:6px;">
+        {% for feat in featured_tools %}
+        <a class="btn btn-outline" style="font-size:0.84rem;padding:7px 11px;" href="./tools/{{ feat.slug }}.html">{{ feat.title }}</a>
+        {% endfor %}
+      </div>
+    </section>
 
     <section class="grid" id="tool-grid">
       {% for t in tools %}
@@ -1081,11 +1090,22 @@ def build_site(
 
     # トップページ生成
     categories = list(dict.fromkeys(t.category for t in tool_list))
+    featured_slugs = [
+        "salary-take-home",
+        "furusato-limit",
+        "medical-deduction",
+        "part-time-wall",
+        "side-job-tax",
+        "subscription-audit",
+    ]
+    tool_by_slug = {t.slug: t for t in tool_list}
+    featured_tools = [tool_by_slug[s] for s in featured_slugs if s in tool_by_slug]
     index_html = _INDEX_TMPL.render(
         site=mon.site,
         affiliate=mon.affiliate,
         store=mon.digital_store,
         tools=tool_list,
+        featured_tools=featured_tools,
         categories=categories,
         base_url=base_url,
         css=_COMMON_CSS,

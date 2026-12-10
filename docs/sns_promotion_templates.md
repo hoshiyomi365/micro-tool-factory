@@ -3,11 +3,13 @@
 公開サイトと BOOTH 商品へ「コスト0円」で初期アクセスを集めるためのコピペ用テンプレートです。
 ※12月は **ボーナス・ふるさと納税・年末の固定費見直し・来年のNISA/資格計画** の検索・SNS需要が最も高い時期のため、季節に合わせてすぐ使える構成にしています。
 
-- **無料Webツール集（全25種）**：`https://hoshiyomi365.github.io/micro-tool-factory/`
-- **BOOTH 実用ワークシート5点セット（300円）**：`https://byosoku-tools.booth.pm/items/9328887`
+- **無料Webツール集（全35種）**：`https://hoshiyomi365.github.io/micro-tool-factory/`
+- **BOOTH 第1弾 実用ワークシート5点セット（300円）**：`https://byosoku-tools.booth.pm/items/9328887`
+- **BOOTH 第2弾 確定申告・節税ワークシート5点セット（500円）**：`（出品後のURLをここに差し替え）`
 - **添付すると反応が伸びる画像**：
   - サイトOGP画像：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/site/assets/ogp.png`
-  - BOOTH表紙画像：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/products/booth_pack/booth_cover_1200x1200.png`
+  - BOOTH第1弾表紙：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/products/booth_pack/booth_cover_1200x1200.png`
+  - BOOTH第2弾表紙：`/Users/haraguchikazuya/dev/affiliate/micro-tool-factory/dist/products/booth_pack_tax/booth_tax_cover_1200x1200.png`
 
 ---
 
@@ -20,15 +22,14 @@
 
 **【1投稿目（画像：`ogp.png` を添付）】**
 ```text
-ログイン不要・完全無料で使える「暮らしとお金の秒速計算ツール」を25個まとめて公開しました。
+ログイン不要・完全無料で使える「暮らしとお金の秒速計算ツール」を35個まとめて公開しました。
 
-・ボーナス手取り
-・ふるさと納税の上限目安
-・サブスク年間コスト棚卸し
-・新NISA複利シミュレーション
-・電気代 / 住宅ローン / 資格勉強ペース など
+・年収→手取り / ボーナス手取り
+・ふるさと納税上限 / 医療費控除還付金
+・パート年収の壁 / 副業20万円ルール
+・サブスク年間コスト / 新NISA複利 / 電気代 など
 
-ブックマークしておくと年末の整理に便利です👇
+ブックマークしておくと年末〜確定申告の整理に便利です👇
 ```
 
 **【2投稿目（リプ欄に返信）】**
