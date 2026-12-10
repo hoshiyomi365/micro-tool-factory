@@ -125,6 +125,8 @@ def load_monetization(path: Path | None = None) -> MonetizationConfig:
         cfg.digital_store.booth_shop_url = os.environ["BOOTH_SHOP_URL"].strip()
     if os.getenv("BOOTH_TAX_PRODUCT_URL"):
         cfg.digital_store.tax_product_url = os.environ["BOOTH_TAX_PRODUCT_URL"].strip()
+    if os.getenv("BOOTH_COMPLETE_PRODUCT_URL"):
+        cfg.digital_store.complete_product_url = os.environ["BOOTH_COMPLETE_PRODUCT_URL"].strip()
     return cfg
 
 
@@ -913,9 +915,12 @@ _INDEX_TMPL = Template(
       <p style="font-size:0.9rem;color:#475569;margin:0;">{{ store.featured_product_title }}（{{ store.featured_product_price_jpy }}円）</p>
       {% if store.booth_shop_url %}
       <div class="cta-row">
-        <a class="btn" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">第1弾：くらし5点セットを見る（{{ store.featured_product_price_jpy }}円）</a>
+        {% if store.complete_product_url %}
+        <a class="btn" href="{{ store.complete_product_url }}" target="_blank" rel="noopener noreferrer">★全部入り10点セット（{{ store.complete_product_price_jpy }}円・120円お得）</a>
+        {% endif %}
+        <a class="btn btn-outline" href="{{ store.booth_shop_url }}" target="_blank" rel="noopener noreferrer">第1弾：くらし5点セット（{{ store.featured_product_price_jpy }}円）</a>
         {% if store.tax_product_url %}
-        <a class="btn btn-outline" href="{{ store.tax_product_url }}" target="_blank" rel="noopener noreferrer">第2弾：確定申告・節税5点セット（{{ store.tax_product_price_jpy }}円）</a>
+        <a class="btn btn-outline" href="{{ store.tax_product_url }}" target="_blank" rel="noopener noreferrer">第2弾：確定申告5点セット（{{ store.tax_product_price_jpy }}円）</a>
         {% endif %}
       </div>
       {% else %}
@@ -993,6 +998,9 @@ _TOOL_TMPL = Template(
       <p style="font-size:0.9rem;color:#334155;margin:0;">{{ booth_hook }}</p>
       <div class="cta-row">
         <a class="btn" href="{{ cta_url }}" target="_blank" rel="noopener noreferrer">BOOTHでPDF5点セットを見る（{{ cta_price }}円）</a>
+        {% if store.complete_product_url %}
+        <a class="btn btn-outline" href="{{ store.complete_product_url }}" target="_blank" rel="noopener noreferrer">★全部入り10点セット（{{ store.complete_product_price_jpy }}円・120円お得）</a>
+        {% endif %}
       </div>
     </section>
     {% endif %}
