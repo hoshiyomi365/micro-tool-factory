@@ -60,6 +60,7 @@ def test_build_site_generates_all_pages_sitemap_and_structured_data(tmp_path: Pa
         )
         assert expected_booth in html
         assert "tag=mj32js1232js1-22" in html
+        assert "hb.afl.rakuten.co.jp/hgc/2c8d712a.4c61a3ee.2c8d712b.be80de1a/" in html
         # BOOTH CTA が楽天・Amazonリンクより上位に配置されていること
         assert html.index(expected_booth) < html.index("楽天市場で探す")
         assert f"/tools/{tool.slug}.html" in sitemap

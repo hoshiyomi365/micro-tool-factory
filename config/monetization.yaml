@@ -7,7 +7,7 @@ site:
 
 affiliate:
   # 公開前にご本人のID/URLを設定（空欄時は安全な案内リンクのみ表示）
-  rakuten_affiliate_id: ""
+  rakuten_affiliate_id: "2c8d712a.4c61a3ee.2c8d712b.be80de1a"
   amazon_associate_tag: "mj32js1232js1-22"
   adsense_client_id: ""
 
